@@ -10,10 +10,13 @@ macOS (Windows later). English and Urdu.
 - Phase 2: products with variants, SKU, barcode, category, brand, unit and image; stock in, stock out
   and stock count; stock history; low and out of stock; weighted average cost; Excel/CSV import and
   export; dashboard stock figures.
+- Phase 3: suppliers with opening balance and account statement; purchase orders; receiving goods
+  with the supplier's bill (stock, average cost and amount owed change in one transaction); returns;
+  cash or bank payments, which can be voided; a double-entry journal behind all of these.
 
-**Not built yet:** batch and expiry tracking and pack-to-unit conversions (with purchasing, Phase 3),
-stock transfers (Phase 8), suppliers, purchases, sales, POS, customers, expenses and reports.
-Barcode scanners that type like a keyboard work in the search box. See [docs/PLAN.md](docs/PLAN.md).
+**Not built yet:** batch and expiry tracking, pack-to-unit conversions, discount and tax on bills,
+stock transfers (Phase 8), sales, POS, customers, expenses and reports. Opening stock and manual
+stock changes are not posted to the journal yet (Phase 5).
 
 ## Prerequisites
 
@@ -44,6 +47,13 @@ npm run dev             # http://localhost:3000
 4. **Stock history** shows every change with who made it.
 5. **Import** > download the template, fill it, upload. One bad row saves nothing.
 6. Sign in as `cashier@demo.test`: products are visible, cost prices and changes are not.
+
+## Try purchasing
+
+1. Suppliers: add a supplier (and what you already owe them, if anything).
+2. Purchases: "New bill" receives goods directly. "New order" records an order first; open it and
+   press "Receive goods" when the goods arrive, fully or in part.
+3. Open a bill to return goods. Open a supplier to pay them or see the statement.
 
 ## Environment variables
 

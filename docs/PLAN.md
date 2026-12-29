@@ -227,3 +227,9 @@ Demo seed data grows with each phase. Your 17 end-to-end workflows are added in 
 3. **Node:** install Node 24 LTS alongside 23.9, using a version manager so your Sunhub setup keeps working.
 4. **Hosting:** Vercel as requested. Check Vercel's plan terms before selling, as the free Hobby plan is meant for non-commercial use.
 5. **First sellable version:** as described in section 1, or all ten phases before launch.
+
+## Phase 3 as built
+
+To keep it simple: a goods receipt and the supplier's bill are one record (`purchases`); payments are
+on the supplier's running account, not allocated to single bills; ledger accounts are a fixed list in
+code rather than a table.
