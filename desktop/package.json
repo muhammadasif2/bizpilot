@@ -1,0 +1,22 @@
+{
+  "name": "bizpilot-desktop",
+  "version": "0.1.0",
+  "description": "BizPilot desktop app",
+  "author": "BizPilot",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "predist": "node node_modules/@embedded-postgres/darwin-x64/scripts/hydrate-symlinks.js",
+    "dist": "electron-builder --mac"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "@embedded-postgres/darwin-x64": "^17.12.0-beta.19"
+  }
+}

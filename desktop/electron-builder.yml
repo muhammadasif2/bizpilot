@@ -1,0 +1,27 @@
+appId: com.bizpilot.desktop
+productName: BizPilot
+directories:
+  output: dist
+files:
+  - main.mjs
+npmRebuild: false
+afterPack: after-pack.mjs
+mac:
+  target: dmg
+  icon: icon.png
+  category: public.app-category.business
+  identity: null
+extraResources:
+  # The Next.js server. Never ship .env or development files.
+  - from: ../.next/standalone
+    to: server
+    filter:
+      ["**/*", "!node_modules/**", "!.env*", "!.data/**", "!desktop/**", "!tests/**", "!docs/**"]
+  - from: ../.next/standalone/node_modules
+    to: server/node_modules
+  - from: ../.next/static
+    to: server/.next/static
+  - from: ../src/db/migrations
+    to: migrations
+  - from: node_modules/@embedded-postgres/darwin-x64/native
+    to: pgsql

@@ -1,0 +1,42 @@
+import { _electron, expect, test } from "@playwright/test";
+
+// Drives the real Mac app with a throwaway data folder.
+const executablePath =
+  process.env.BIZPILOT_APP ?? "desktop/dist/mac/BizPilot.app/Contents/MacOS/BizPilot";
+
+test("first run, add a product, quit and reopen", async ({}, testInfo) => {
+  const args = [`--user-data-dir=${testInfo.outputPath("data")}`];
+  const launch = async () => {
+    const app = await _electron.launch({ executablePath, args });
+    const page = await app.firstWindow();
+    await page.waitForURL(/localhost/, { timeout: 90_000 });
+    return { app, page };
+  };
+
+  let { app, page } = await launch();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Your name").fill("Desktop Owner");
+  await page.getByLabel("Email").fill("owner@desktop.test");
+  await page.getByLabel("Password").fill(`Desk-${Date.now()}`);
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await page.getByLabel("Business name").fill("Desktop Store");
+  await page.getByLabel("Business type").click();
+  await page.getByTitle("Retail shop").click();
+  await page.getByRole("button", { name: "Create business" }).click();
+  await expect(page.getByRole("heading", { name: /welcome back/ })).toBeVisible();
+
+  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: "Add product" }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Desktop Sugar");
+  await page.getByLabel("Opening stock").fill("12");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("row", { name: /Desktop Sugar/ })).toContainText("12 pcs");
+  await page.screenshot({ path: testInfo.outputPath("inventory.png") });
+  await app.close();
+
+  // Data and the signed-in session survive a restart.
+  ({ app, page } = await launch());
+  await expect(page.getByRole("row", { name: /Desktop Sugar/ })).toContainText("12 pcs");
+  await app.close();
+});

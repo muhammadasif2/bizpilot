@@ -1,0 +1,106 @@
+# BizPilot
+
+Inventory and business manager for small shops, wholesalers and distributors. A desktop app for
+macOS (Windows later). English and Urdu.
+
+**Built so far**
+
+- Phase 1: registration, email verification, sign-in, password reset, business setup, roles and
+  permissions, tenant isolation, light/dark mode.
+- Phase 2: products with variants, SKU, barcode, category, brand, unit and image; stock in, stock out
+  and stock count; stock history; low and out of stock; weighted average cost; Excel/CSV import and
+  export; dashboard stock figures.
+
+**Not built yet:** batch and expiry tracking and pack-to-unit conversions (with purchasing, Phase 3),
+stock transfers (Phase 8), suppliers, purchases, sales, POS, customers, expenses and reports.
+Barcode scanners that type like a keyboard work in the search box. See [docs/PLAN.md](docs/PLAN.md).
+
+## Prerequisites
+
+- Node.js 24 (`nvm use` reads `.nvmrc`)
+- PostgreSQL 17 comes with `npm --prefix desktop install`; `npm run db:start` runs it (Intel Mac).
+  Any other PostgreSQL 17 on port 5432 works too.
+
+## Setup
+
+```bash
+npm install
+npm --prefix desktop install
+npm run db:start
+cp .env.example .env    # then fill in passwords, BETTER_AUTH_SECRET, SEED_PASSWORD
+npm run db:setup        # creates roles and the bizpilot and bizpilot_test databases
+npm run db:migrate
+npm run seed            # optional demo business
+npm run dev             # http://localhost:3000
+```
+
+`npm run seed` creates `owner@demo.test` and `cashier@demo.test`, both with `SEED_PASSWORD`.
+
+## Try inventory
+
+1. Sign in as `owner@demo.test`, open **Inventory**.
+2. **Add product**, set opening and minimum stock.
+3. Use the swap button on a row to stock in, stock out or enter a counted quantity.
+4. **Stock history** shows every change with who made it.
+5. **Import** > download the template, fill it, upload. One bad row saves nothing.
+6. Sign in as `cashier@demo.test`: products are visible, cost prices and changes are not.
+
+## Environment variables
+
+Documented in [.env.example](.env.example). With `EMAIL_TRANSPORT=outbox`, verification and reset
+links are printed in the server terminal and saved in `.data/outbox`. For real mail set
+`EMAIL_TRANSPORT=resend`, `RESEND_API_KEY` and a verified `EMAIL_FROM` (not yet tested with Resend).
+
+## Desktop app (macOS, Intel)
+
+```bash
+npm install
+npm --prefix desktop install
+npm run desktop:build        # creates desktop/dist/BizPilot-0.1.0.dmg
+```
+
+**Install:** open the `.dmg` and drag BizPilot onto Applications.
+**Open:** Launchpad or Spotlight (Cmd+Space, type "BizPilot"). The first start takes a few seconds.
+**Quit:** Cmd+Q. No Terminal, browser or separate database is needed.
+
+The app carries its own PostgreSQL and server, listening only on this computer. All data is in
+`~/Library/Application Support/bizpilot-desktop`. **Back up that folder while the app is closed**;
+there is no automatic backup yet. Updating the app keeps the data and applies new migrations.
+
+Differences from web mode: no email is sent, so there is no email verification and **no password
+reset**. Keep the password safe.
+
+**Not done yet:** Apple signing and notarisation (on another Mac, right-click the app and choose Open,
+or allow it in System Settings > Privacy & Security), Apple Silicon and Windows builds.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test                  # unit
+npm run test:integration  # needs PostgreSQL; uses bizpilot_test
+npm run test:e2e          # needs Google Chrome; builds and runs on port 3100
+npm run test:desktop      # after desktop:build; drives the real app with a throwaway data folder
+```
+
+## Database
+
+Change `src/db/schema.ts`, then `npm run db:generate` and `npm run db:migrate`.
+**Every new table with `organization_id` needs a row-level security policy** in a migration, and all
+access goes through `withTenant()`. Inspect data with `psql "$DATABASE_OWNER_URL"`.
+
+## Deployment (not yet done)
+
+Vercel plus a hosted PostgreSQL (for example Neon). Create the `bizpilot_app` role without
+`BYPASSRLS`, run `npm run db:migrate` with the owner URL, and set the variables from `.env.example`
+with `EMAIL_TRANSPORT=resend`.
+
+## Common errors
+
+| Error | Fix |
+|---|---|
+| `ECONNREFUSED :5432` | `npm run db:start` |
+| `password authentication failed` | run `npm run db:setup` again |
+| `permission denied for table` | run `npm run db:migrate` |
+| Verification mail missing | look in the terminal or `.data/outbox` |
