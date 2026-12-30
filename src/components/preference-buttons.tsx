@@ -2,18 +2,17 @@
 
 import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { Button } from "antd";
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { setPreference } from "@/lib/preferences";
 
 export function PreferenceButtons() {
-  const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("nav");
 
   async function change(key: "locale" | "theme", value: string) {
     await setPreference(key, value);
-    router.refresh();
+    // A full reload: refreshing in place keeps the old theme's styles around.
+    window.location.reload();
   }
 
   return (
