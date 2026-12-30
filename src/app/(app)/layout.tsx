@@ -9,6 +9,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       roleName={roleName}
       businessName={organization.name}
       canPurchase={permissions.has("purchases.manage")}
+      canSell={permissions.has("sales.create")}
+      canFinance={permissions.has("finance.view")}
     >
       {children}
     </AppShell>

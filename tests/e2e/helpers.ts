@@ -24,8 +24,11 @@ export async function signUpBusiness(page: Page) {
   await page.getByLabel("Your name").fill("Test Owner");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Check your email")).toBeVisible();
+  // Sign-up is rate limited, and tests register faster than people do: wait and try again.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Check your email")).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 45_000, intervals: [5_000] });
 
   await page.goto(await mailedLink(email, "Verify"));
   await expect(page).toHaveURL(/onboarding/);

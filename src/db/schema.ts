@@ -539,14 +539,128 @@ export const purchaseReturnItems = pgTable(
   ],
 );
 
-// Money paid to a supplier. A mistake is voided, never edited.
+/* Sales */
+
+export const customers = pgTable(
+  "customers",
+  {
+    id: id(),
+    organizationId: orgId(),
+    name: text("name").notNull(),
+    phone: text("phone"),
+    address: text("address"),
+    creditLimit: numeric("credit_limit", { precision: 19, scale: 4 }), // null = no limit
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [unique("customers_org_id_uq").on(t.organizationId, t.id)],
+);
+const ownCustomer = (t: { organizationId: AnyPgColumn; customerId: AnyPgColumn }) =>
+  foreignKey({
+    columns: [t.organizationId, t.customerId],
+    foreignColumns: [customers.organizationId, customers.id],
+  });
+
+// A header shared by sales and their returns. No customer means a walk-in, paid in full.
+const saleColumns = () => ({
+  id: id(),
+  organizationId: orgId(),
+  branchId: branchId(),
+  customerId: uuid("customer_id"),
+  number: integer("number").notNull(),
+  date: docDate(),
+  note: text("note"),
+  tax: amount("tax"),
+  total: amount("total"),
+  method: text("method", { enum: ["cash", "bank"] }).notNull(),
+  createdBy: createdBy(),
+  createdAt: createdAt(),
+});
+
+export const sales = pgTable(
+  "sales",
+  {
+    ...saleColumns(),
+    subtotal: amount("subtotal"),
+    discount: amount("discount"),
+    paid: amount("paid"),
+  },
+  (t) => [
+    unique("sales_org_id_uq").on(t.organizationId, t.id),
+    uniqueIndex("sales_org_number_uq").on(t.organizationId, t.number),
+    index("sales_org_date_idx").on(t.organizationId, t.date),
+    ownCustomer(t),
+  ],
+);
+
+export const saleItems = pgTable(
+  "sale_items",
+  {
+    id: id(),
+    organizationId: orgId(),
+    saleId: uuid("sale_id").notNull(),
+    variantId: uuid("variant_id").notNull(),
+    quantity: qty("quantity"),
+    unitPrice: amount("unit_price"),
+    unitCost: amount("unit_cost"), // cost on the day, so old profit never changes
+  },
+  (t) => [
+    unique("sale_items_org_id_uq").on(t.organizationId, t.id),
+    foreignKey({
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }).onDelete("cascade"),
+    ownVariant(t),
+    check("sale_items_quantity", sql`${t.quantity} > 0`),
+  ],
+);
+
+export const saleReturns = pgTable(
+  "sale_returns",
+  { ...saleColumns(), saleId: uuid("sale_id").notNull(), refund: amount("refund") },
+  (t) => [
+    unique("sale_returns_org_id_uq").on(t.organizationId, t.id),
+    uniqueIndex("sale_returns_org_number_uq").on(t.organizationId, t.number),
+    ownCustomer(t),
+    foreignKey({
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }),
+  ],
+);
+
+export const saleReturnItems = pgTable(
+  "sale_return_items",
+  {
+    id: id(),
+    organizationId: orgId(),
+    returnId: uuid("return_id").notNull(),
+    saleItemId: uuid("sale_item_id").notNull(),
+    quantity: qty("quantity"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId, t.returnId],
+      foreignColumns: [saleReturns.organizationId, saleReturns.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.organizationId, t.saleItemId],
+      foreignColumns: [saleItems.organizationId, saleItems.id],
+    }),
+    check("sale_return_items_quantity", sql`${t.quantity} > 0`),
+  ],
+);
+
+// Money paid to a supplier or received from a customer. A mistake is voided, never edited.
 export const payments = pgTable(
   "payments",
   {
     id: id(),
     organizationId: orgId(),
     branchId: branchId(),
-    supplierId: uuid("supplier_id").notNull(),
+    supplierId: uuid("supplier_id"),
+    customerId: uuid("customer_id"),
     amount: amount("amount"),
     method: text("method", { enum: ["cash", "bank"] }).notNull(),
     date: docDate(),
@@ -555,10 +669,48 @@ export const payments = pgTable(
     createdBy: createdBy(),
     createdAt: createdAt(),
   },
-  (t) => [ownSupplier(t), check("payments_amount", sql`${t.amount} > 0`)],
+  (t) => [
+    ownSupplier(t),
+    ownCustomer(t),
+    check("payments_amount", sql`${t.amount} > 0`),
+    check("payments_one_party", sql`num_nonnulls(${t.supplierId}, ${t.customerId}) = 1`),
+  ],
 );
 
-export const ACCOUNTS = ["inventory", "payable", "cash", "bank", "adjustment"] as const;
+// Shop running costs. A mistake is voided, never edited.
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: id(),
+    organizationId: orgId(),
+    branchId: branchId(),
+    category: text("category").notNull(),
+    amount: amount("amount"),
+    method: text("method", { enum: ["cash", "bank"] }).notNull(),
+    date: docDate(),
+    note: text("note"),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    createdBy: createdBy(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("expenses_org_date_idx").on(t.organizationId, t.date),
+    check("expenses_amount", sql`${t.amount} > 0`),
+  ],
+);
+
+export const ACCOUNTS = [
+  "inventory",
+  "payable",
+  "cash",
+  "bank",
+  "adjustment",
+  "receivable",
+  "sales",
+  "tax",
+  "cogs",
+  "expense",
+] as const;
 
 export const journalEntries = pgTable(
   "journal_entries",
@@ -567,7 +719,7 @@ export const journalEntries = pgTable(
     organizationId: orgId(),
     date: docDate(),
     source: text("source", {
-      enum: ["opening", "purchase", "return", "payment", "void"],
+      enum: ["opening", "purchase", "return", "payment", "void", "sale", "sale_return", "expense"],
     }).notNull(),
     sourceId: uuid("source_id").notNull(),
     memo: text("memo"),
@@ -588,6 +740,7 @@ export const journalLines = pgTable(
     entryId: uuid("entry_id").notNull(),
     account: text("account", { enum: ACCOUNTS }).notNull(),
     supplierId: uuid("supplier_id"),
+    customerId: uuid("customer_id"),
     amount: amount("amount"),
   },
   (t) => [
@@ -596,6 +749,8 @@ export const journalLines = pgTable(
       foreignColumns: [journalEntries.organizationId, journalEntries.id],
     }).onDelete("cascade"),
     ownSupplier(t),
+    ownCustomer(t),
+    index("journal_lines_customer_idx").on(t.customerId),
     index("journal_lines_entry_idx").on(t.entryId),
     index("journal_lines_supplier_idx").on(t.supplierId),
   ],

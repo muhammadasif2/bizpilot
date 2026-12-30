@@ -14,9 +14,17 @@ macOS (Windows later). English and Urdu.
   with the supplier's bill (stock, average cost and amount owed change in one transaction); returns;
   cash or bank payments, which can be voided; a double-entry journal behind all of these.
 
-**Not built yet:** batch and expiry tracking, pack-to-unit conversions, discount and tax on bills,
-stock transfers (Phase 8), sales, POS, customers, expenses and reports. Opening stock and manual
-stock changes are not posted to the journal yet (Phase 5).
+- Phase 4: POS with barcode or name search (F2 search, F9 save), customers, udhaar khata with an
+  optional limit, part payments, WhatsApp reminder, 80mm receipt, returns. A cashier cannot change
+  prices, discount or tax, return goods or void money.
+- Phase 5 (partly): expenses, profit and loss, money in and out, best sellers, stock not selling,
+  print or save as PDF.
+- Desktop backup: a full copy on every quit, the last 7 days kept, restore from the Backup menu.
+
+**Not built yet:** batch and expiry tracking, pack-to-unit conversions, discount and tax on supplier
+bills, Excel export of reports, stock transfers and staff invites (Phase 8), notifications, AI
+assistant, licensing and billing, Windows build. Opening stock and manual stock changes are not
+posted to the journal yet, so they do not appear in profit and loss.
 
 ## Prerequisites
 
@@ -55,6 +63,13 @@ npm run dev             # http://localhost:3000
    press "Receive goods" when the goods arrive, fully or in part.
 3. Open a bill to return goods. Open a supplier to pay them or see the statement.
 
+## Try selling
+
+1. Sales & POS: scan a barcode or type a name and press Enter.
+2. Leave "Cash received" empty for full payment. Type less to give udhaar (choose a customer).
+3. Customers: see each khata, receive money, or send a WhatsApp reminder. The reminder only opens
+   WhatsApp with the message typed; you press send.
+
 ## Environment variables
 
 Documented in [.env.example](.env.example). With `EMAIL_TRANSPORT=outbox`, verification and reset
@@ -74,8 +89,12 @@ npm run desktop:build        # creates desktop/dist/BizPilot-0.1.0.dmg
 **Quit:** Cmd+Q. No Terminal, browser or separate database is needed.
 
 The app carries its own PostgreSQL and server, listening only on this computer. All data is in
-`~/Library/Application Support/bizpilot-desktop`. **Back up that folder while the app is closed**;
-there is no automatic backup yet. Updating the app keeps the data and applies new migrations.
+`~/Library/Application Support/bizpilot-desktop`.
+
+**Backups:** quitting the app copies everything to `Documents/BizPilot Backups/<date>` (last 7 days).
+To go back, use **Backup > Restore a backup…**. The copy holds your business data and the app's
+database passwords, so keep it private. It is on the same computer: also copy it to a USB drive now
+and then. Updating the app keeps the data and applies new migrations.
 
 Differences from web mode: no email is sent, so there is no email verification and **no password
 reset**. Keep the password safe.

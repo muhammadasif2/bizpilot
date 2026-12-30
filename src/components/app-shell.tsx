@@ -15,7 +15,7 @@ import {
   ShoppingOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
-import { Avatar, Button, Drawer, Input, Tag } from "antd";
+import { Avatar, Button, Drawer, Input } from "antd";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -23,30 +23,44 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { PreferenceButtons } from "./preference-buttons";
 
-// Items without an href belong to later phases, so they are listed last.
 const NAV = [
   { key: "dashboard", href: "/dashboard", icon: <HomeOutlined /> },
+  { key: "sales", href: "/pos", icon: <ShoppingCartOutlined /> },
+  { key: "customers", href: "/customers", icon: <TeamOutlined /> },
   { key: "inventory", href: "/inventory", icon: <AppstoreOutlined /> },
   { key: "suppliers", href: "/suppliers", icon: <InboxOutlined /> },
   { key: "purchases", href: "/purchases", icon: <ShoppingOutlined /> },
+  { key: "expenses", href: "/expenses", icon: <DollarOutlined /> },
+  { key: "reports", href: "/reports", icon: <LineChartOutlined /> },
   { key: "settings", href: "/settings", icon: <SettingOutlined /> },
-  { key: "sales", icon: <ShoppingCartOutlined /> },
-  { key: "customers", icon: <TeamOutlined /> },
-  { key: "cashflow", icon: <DollarOutlined /> },
-  { key: "reports", icon: <LineChartOutlined /> },
 ] as const;
 
 const PURCHASING: string[] = ["suppliers", "purchases"];
+const SELLING: string[] = ["sales", "customers"];
+const FINANCE: string[] = ["expenses", "reports"];
+// Sales history and receipts belong to the sales item too.
+const under = (pathname: string, href: string) =>
+  pathname.startsWith(href) || (href === "/pos" && pathname.startsWith("/sales"));
 
 type Props = {
   userName: string;
   roleName: string;
   businessName: string;
   canPurchase: boolean;
+  canSell: boolean;
+  canFinance: boolean;
   children: React.ReactNode;
 };
 
-export function AppShell({ userName, roleName, businessName, canPurchase, children }: Props) {
+export function AppShell({
+  userName,
+  roleName,
+  businessName,
+  canPurchase,
+  canSell,
+  canFinance,
+  children,
+}: Props) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const router = useRouter();
@@ -66,22 +80,14 @@ export function AppShell({ userName, roleName, businessName, canPurchase, childr
         <div className="truncate text-xs text-(--muted)">{businessName}</div>
       </div>
       <nav className="flex flex-1 flex-col gap-1">
-        {NAV.filter((n) => canPurchase || !PURCHASING.includes(n.key)).map((item) => {
-          const label = (
-            <>
-              {item.icon}
-              <span className="flex-1">{t(item.key)}</span>
-            </>
-          );
+        {NAV.filter(
+          (n) =>
+            (canPurchase || !PURCHASING.includes(n.key)) &&
+            (canSell || !SELLING.includes(n.key)) &&
+            (canFinance || !FINANCE.includes(n.key)),
+        ).map((item) => {
           const base = "relative flex items-center gap-3 rounded-md px-3 py-1.5";
-          if (!("href" in item))
-            return (
-              <span key={item.key} aria-disabled className={`${base} text-(--muted) opacity-60`}>
-                {label}
-                <Tag>{t("soon")}</Tag>
-              </span>
-            );
-          const active = pathname.startsWith(item.href);
+          const active = under(pathname, item.href);
           return (
             <Link
               key={item.key}
@@ -90,7 +96,8 @@ export function AppShell({ userName, roleName, businessName, canPurchase, childr
               aria-current={active ? "page" : undefined}
               className={`${base} !text-(--text) ${active ? "bg-[#7c6cf2]/10 font-semibold before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-[#7c6cf2]" : "hover:bg-[#7c6cf2]/5"}`}
             >
-              {label}
+              {item.icon}
+              <span className="flex-1">{t(item.key)}</span>
             </Link>
           );
         })}
@@ -123,7 +130,7 @@ export function AppShell({ userName, roleName, businessName, canPurchase, childr
             onClick={() => setOpen(true)}
           />
           <h1 className="me-auto truncate text-base font-semibold">
-            {t(NAV.find((n) => "href" in n && pathname.startsWith(n.href))?.key ?? "dashboard")}
+            {t(NAV.find((n) => under(pathname, n.href))?.key ?? "dashboard")}
           </h1>
           <Input.Search
             className="!w-72"

@@ -48,3 +48,41 @@ aside,
   height: 28px;
   -webkit-app-region: drag;
 }
+
+/* Printing a page with a receipt prints only the receipt, sized for an 80mm roll. */
+@media print {
+  body:has(.receipt) * {
+    visibility: hidden;
+  }
+  .receipt,
+  .receipt * {
+    visibility: visible;
+    color: #000 !important;
+  }
+  .receipt {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 72mm;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+}
+
+@media print {
+  body:has(.printable) * {
+    visibility: hidden;
+  }
+  .printable,
+  .printable * {
+    visibility: visible;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  .printable {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+}

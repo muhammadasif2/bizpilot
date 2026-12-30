@@ -233,3 +233,9 @@ Demo seed data grows with each phase. Your 17 end-to-end workflows are added in 
 To keep it simple: a goods receipt and the supplier's bill are one record (`purchases`); payments are
 on the supplier's running account, not allocated to single bills; ledger accounts are a fixed list in
 code rather than a table.
+
+## Phase 4 and 5 as built
+
+Sale returns reduce udhaar first and refund the rest. Customer payments share the `payments` table
+with supplier payments. Expense categories are free text. Backups copy the stopped database folder,
+because the bundled PostgreSQL has no `pg_dump`.

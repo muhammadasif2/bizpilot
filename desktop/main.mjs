@@ -2,12 +2,22 @@
 // Everything stays on this computer, in the app's data folder.
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { app, BrowserWindow, dialog, utilityProcess } from "electron";
+import { app, BrowserWindow, dialog, Menu, shell, utilityProcess } from "electron";
 import pg from "pg";
 
 const data = app.getPath("userData");
@@ -17,6 +27,13 @@ const bin = (name) => path.join(resources, "pgsql", "bin", name);
 // Without a locale, PostgreSQL refuses to start when macOS launches the app from Finder.
 const pgEnv = { ...process.env, LC_ALL: "en_US.UTF-8" };
 const run = (name, args) => execFileSync(bin(name), args, { env: pgEnv, stdio: "ignore" });
+
+// A copy of everything, made on every quit. A test run keeps its copies inside its own folder.
+const backups = process.argv.some((a) => a.startsWith("--user-data-dir"))
+  ? path.join(data, "backups")
+  : path.join(app.getPath("documents"), "BizPilot Backups");
+const restoreRequest = path.join(data, "restore-from");
+const KEEP = 7;
 
 let server;
 let databaseRunning = false;
@@ -30,6 +47,90 @@ function secrets() {
     writeFileSync(file, JSON.stringify(value), { mode: 0o600 });
   }
   return JSON.parse(readFileSync(file, "utf8"));
+}
+
+/** Only call while the database is stopped, so the copy is consistent. One folder per day. */
+function backUp() {
+  const day = new Date().toLocaleDateString("en-CA");
+  const target = path.join(backups, day);
+  rmSync(`${target}.part`, { recursive: true, force: true });
+  mkdirSync(`${target}.part`, { recursive: true, mode: 0o700 });
+  cpSync(pgData, path.join(`${target}.part`, "database"), { recursive: true });
+  cpSync(path.join(data, "secrets.json"), path.join(`${target}.part`, "secrets.json"));
+  rmSync(target, { recursive: true, force: true });
+  renameSync(`${target}.part`, target);
+  const old = readdirSync(backups).filter((n) => /^\d{4}-\d\d-\d\d$/.test(n));
+  for (const name of old.sort().slice(0, -KEEP)) {
+    rmSync(path.join(backups, name), { recursive: true, force: true });
+  }
+}
+
+/** Puts a chosen backup in place before the database starts. The current data is set aside. */
+function restoreIfAsked() {
+  if (!existsSync(restoreRequest)) return;
+  const from = readFileSync(restoreRequest, "utf8");
+  rmSync(restoreRequest);
+  // Copy first, swap afterwards: if copying fails, the current data is still in place.
+  const incoming = `${pgData}-incoming`;
+  rmSync(incoming, { recursive: true, force: true });
+  cpSync(path.join(from, "database"), incoming, { recursive: true });
+  chmodSync(incoming, 0o700); // PostgreSQL refuses a data folder others can read
+  if (existsSync(pgData)) renameSync(pgData, `${pgData}-before-restore-${Date.now()}`);
+  renameSync(incoming, pgData);
+  cpSync(path.join(from, "secrets.json"), path.join(data, "secrets.json"));
+  rmSync(path.join(pgData, "postmaster.pid"), { force: true });
+}
+
+async function chooseRestore() {
+  const picked = await dialog.showOpenDialog(window, {
+    title: "Choose a backup folder",
+    defaultPath: backups,
+    properties: ["openDirectory"],
+  });
+  const folder = picked.filePaths[0];
+  if (!folder) return;
+  if (!existsSync(path.join(folder, "database", "PG_VERSION"))) {
+    return dialog.showErrorBox(
+      "Not a BizPilot backup",
+      "Choose a dated folder such as 2026-01-31.",
+    );
+  }
+  const answer = await dialog.showMessageBox(window, {
+    type: "warning",
+    buttons: ["Cancel", "Restore and restart"],
+    defaultId: 0,
+    cancelId: 0,
+    message: `Restore the backup "${path.basename(folder)}"?`,
+    detail: "Everything entered after that backup disappears from the app.",
+  });
+  if (answer.response !== 1) return;
+  writeFileSync(restoreRequest, folder);
+  app.relaunch();
+  app.quit();
+}
+
+function buildMenu() {
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      { role: "appMenu" },
+      {
+        label: "Backup",
+        submenu: [
+          {
+            label: "Open backup folder",
+            click: () => {
+              mkdirSync(backups, { recursive: true });
+              shell.openPath(backups);
+            },
+          },
+          { label: "Restore a backup…", click: chooseRestore },
+        ],
+      },
+      { role: "editMenu" },
+      { role: "viewMenu" },
+      { role: "windowMenu" },
+    ]),
+  );
 }
 
 const freePort = (wanted) =>
@@ -145,11 +246,16 @@ async function start() {
   await window.loadURL(
     "data:text/html,<body style='font:18px system-ui;display:grid;place-items:center;height:95vh;color:%237c6cf2'>Starting BizPilot…</body>",
   );
+  buildMenu();
   try {
+    restoreIfAsked();
     const secret = secrets();
     const address = await startServer(await startDatabase(secret), secret.auth);
-    // The window only ever shows BizPilot itself.
-    window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    // The window only ever shows BizPilot itself. WhatsApp links open in the user's browser.
+    window.webContents.setWindowOpenHandler(({ url }) => {
+      if (url.startsWith("https://wa.me/")) shell.openExternal(url);
+      return { action: "deny" };
+    });
     window.webContents.on("will-navigate", (event, url) => {
       if (new URL(url).origin !== address) event.preventDefault();
     });
@@ -171,7 +277,10 @@ if (!app.requestSingleInstanceLock()) {
     if (databaseRunning) {
       try {
         run("pg_ctl", ["-D", pgData, "-m", "fast", "stop"]);
-      } catch {}
+        backUp();
+      } catch (error) {
+        dialog.showErrorBox("Backup was not made", error.message);
+      }
     }
   });
 }

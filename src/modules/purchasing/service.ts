@@ -1,5 +1,4 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import Decimal from "decimal.js";
 import { v7 as uuidv7 } from "uuid";
 import { withTenant, type Tx } from "@/db/client";
@@ -16,8 +15,8 @@ import {
   purchaseReturns as returns,
   purchases,
   suppliers,
-  ACCOUNTS,
 } from "@/db/schema";
+import { exists, lineTotal, lock, nextNumber, post, sum, today } from "@/lib/documents";
 import { AppError } from "@/lib/errors";
 import { assertPermission } from "@/lib/permissions";
 import { audit, record, type Ctx } from "@/modules/inventory/service";
@@ -34,64 +33,9 @@ import {
   type SupplierInput,
 } from "./schema";
 
-const lineTotal = (quantity: Decimal.Value, unitCost: Decimal.Value) =>
-  new Decimal(quantity).times(unitCost).toDecimalPlaces(2);
-const sum = (values: Decimal[]) => values.reduce((a, b) => a.plus(b), new Decimal(0));
-
 function allow(ctx: Ctx, money = false) {
   assertPermission(ctx.permissions, "purchases.manage");
   if (money) assertPermission(ctx.permissions, "finance.view");
-}
-
-/** One writer per business at a time, so document numbers and balances cannot race. */
-const lock = (tx: Tx, ctx: Ctx) =>
-  tx.execute(sql`select pg_advisory_xact_lock(hashtext(${ctx.organizationId}))`);
-
-async function exists(tx: Tx, table: PgTable & { id: PgColumn }, id: string) {
-  const [row] = await tx.select({ id: table.id }).from(table).where(eq(table.id, id));
-  return Boolean(row);
-}
-
-async function nextNumber(tx: Tx, table: typeof orders | typeof purchases | typeof returns) {
-  const [row] = await tx
-    .select({ n: sql<number>`coalesce(max(${table.number}), 0)::int + 1` })
-    .from(table);
-  return row!.n;
-}
-
-type Line = {
-  account: (typeof ACCOUNTS)[number];
-  amount: Decimal.Value;
-  supplierId?: string;
-};
-
-/** Posts a journal entry. Debits are positive, credits negative, and they must cancel out. */
-async function post(
-  tx: Tx,
-  ctx: Ctx,
-  entry: {
-    date: string;
-    source: (typeof journalEntries.$inferInsert)["source"];
-    sourceId: string;
-    memo?: string;
-  },
-  lines: Line[],
-) {
-  const real = lines.filter((l) => !new Decimal(l.amount).isZero());
-  if (!real.length) return;
-  if (!sum(real.map((l) => new Decimal(l.amount))).isZero()) throw new Error("Unbalanced entry");
-  const entryId = uuidv7();
-  const organizationId = ctx.organizationId;
-  await tx.insert(journalEntries).values({ id: entryId, organizationId, ...entry });
-  await tx.insert(journalLines).values(
-    real.map((l) => ({
-      organizationId,
-      entryId,
-      account: l.account,
-      supplierId: l.supplierId,
-      amount: new Decimal(l.amount).toFixed(4),
-    })),
-  );
 }
 
 /** What is owed to a supplier: credits minus debits on the payable account. */
@@ -244,7 +188,7 @@ export async function voidPayment(ctx: Ctx, id: string) {
   await withTenant(ctx, async (tx) => {
     await lock(tx, ctx);
     const [row] = await tx.select().from(payments).where(eq(payments.id, id));
-    if (!row) throw new AppError("NOT_FOUND");
+    if (!row?.supplierId) throw new AppError("NOT_FOUND");
     if (row.voidedAt) return;
     await tx.update(payments).set({ voidedAt: new Date() }).where(eq(payments.id, id));
     await post(tx, ctx, { date: today(), source: "void", sourceId: id }, [
@@ -594,9 +538,4 @@ export async function getOrder(ctx: Ctx, id: string) {
       .orderBy(asc(orderItems.id));
     return { ...order, items };
   });
-}
-
-/** Today's date in Pakistan, as YYYY-MM-DD. */
-function today() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
 }

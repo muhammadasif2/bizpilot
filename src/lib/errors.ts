@@ -10,7 +10,10 @@ export class AppError extends Error {
       | "BAD_FILE"
       | "HAS_BALANCE"
       | "OVER_QUANTITY"
-      | "NOT_ALLOWED",
+      | "NOT_ALLOWED"
+      | "CUSTOMER_REQUIRED"
+      | "CREDIT_LIMIT"
+      | "PRICE_LOCKED",
     public row?: number,
   ) {
     super(code);
