@@ -240,7 +240,7 @@ async function start() {
     minHeight: 700,
     title: "BizPilot",
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
-    backgroundColor: "#f7f7fb",
+    backgroundColor: "#f3f3f3",
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   await window.loadURL(

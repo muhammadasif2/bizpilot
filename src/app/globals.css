@@ -2,18 +2,24 @@
 @import "tailwindcss";
 
 :root {
-  --page: #f7f7fb;
+  --page: #f3f3f3; /* Mica */
+  --layer: #f9f9f9; /* the content sheet on top of it */
   --card: #ffffff;
-  --line: #ececf3;
-  --text: #1f2233;
-  --muted: #8a8fa3;
+  --line: #e5e5e5;
+  --stroke: #868686; /* the darker bottom edge of Windows fields */
+  --hover: rgb(0 0 0 / 4%);
+  --text: #1b1b1b;
+  --muted: #5d5d5d;
 }
 [data-theme="dark"] {
-  --page: #111219;
-  --card: #1a1b25;
-  --line: #2b2d3b;
-  --text: #e8e9f1;
-  --muted: #9296ab;
+  --page: #202020;
+  --layer: #272727;
+  --card: #2d2d2d;
+  --line: #3a3a3a;
+  --stroke: #9a9a9a;
+  --hover: rgb(255 255 255 / 6%);
+  --text: #ffffff;
+  --muted: #c5c5c5;
 }
 body {
   background: var(--page);
@@ -29,7 +35,17 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 1px 2px rgb(16 18 40 / 4%);
+}
+
+/* Fields and buttons have a slightly stronger bottom edge, as in WinUI 3. */
+.ant-input-outlined,
+.ant-input-affix-wrapper,
+.ant-input-number-outlined,
+.ant-select-outlined:not(.ant-select-focused) {
+  border-bottom-color: var(--stroke);
+}
+.ant-btn-variant-outlined {
+  border-bottom-color: color-mix(in srgb, var(--stroke) 50%, var(--line));
 }
 
 /* App chrome behaves like a window, not a web page. */

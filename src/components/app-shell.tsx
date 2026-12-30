@@ -86,7 +86,7 @@ export function AppShell({
             (canSell || !SELLING.includes(n.key)) &&
             (canFinance || !FINANCE.includes(n.key)),
         ).map((item) => {
-          const base = "relative flex items-center gap-3 rounded-md px-3 py-1.5";
+          const base = "relative flex h-9 items-center gap-3 rounded px-3";
           const active = under(pathname, item.href);
           return (
             <Link
@@ -94,7 +94,7 @@ export function AppShell({
               href={item.href}
               onClick={() => setOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`${base} !text-(--text) ${active ? "bg-[#7c6cf2]/10 font-semibold before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-[#7c6cf2]" : "hover:bg-[#7c6cf2]/5"}`}
+              className={`${base} !text-(--text) ${active ? "bg-(--hover) font-semibold before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-[#7c6cf2]" : "hover:bg-(--hover)"}`}
             >
               {item.icon}
               <span className="flex-1">{t(item.key)}</span>
@@ -115,21 +115,21 @@ export function AppShell({
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <aside className="hidden w-[220px] shrink-0 border-e border-(--line) p-3 lg:block">
+      <aside className="hidden w-[220px] shrink-0 p-2 lg:block">
         {sidebar}
       </aside>
       <Drawer open={open} onClose={() => setOpen(false)} placement="left" size={260}>
         {sidebar}
       </Drawer>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="titlebar flex shrink-0 items-center gap-3 border-b border-(--line) bg-(--card) px-4 py-2.5">
+        <header className="titlebar flex shrink-0 items-center gap-3 px-4 py-2">
           <Button
             className="lg:!hidden"
             aria-label={t("menu")}
             icon={<MenuOutlined />}
             onClick={() => setOpen(true)}
           />
-          <h1 className="me-auto truncate text-base font-semibold">
+          <h1 className="me-auto truncate text-xl font-semibold">
             {t(NAV.find((n) => under(pathname, n.href))?.key ?? "dashboard")}
           </h1>
           <Input.Search
@@ -142,7 +142,9 @@ export function AppShell({
           <Button aria-label={t("notifications")} icon={<BellOutlined />} disabled />
           <PreferenceButtons />
         </header>
-        <main className="flex-1 overflow-auto p-4">{children}</main>
+        <main className="flex-1 overflow-auto rounded-ss-lg border-s border-t border-(--line) bg-(--layer) p-4">
+          {children}
+        </main>
       </div>
     </div>
   );

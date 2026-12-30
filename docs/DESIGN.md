@@ -35,3 +35,12 @@ Colours are estimated by eye from the screenshot. Cards use a 12px radius, 1px b
 - Desktop first: design and test for 1280px and wider. Small screens only need to stay usable (sidebar becomes a drawer).
 - Dark mode and Urdu right-to-left are not shown in the mockup and follow the same tokens.
 - Metrics without data yet show an empty state, never sample numbers.
+
+## Windows 11 style (current)
+
+The owner asked for the Windows (WinUI 3) look. The layout above stays; surfaces follow Fluent:
+Mica-like grey window, content on a sheet with a rounded corner, 36px navigation items with an
+accent bar, 4px controls with a darker bottom edge, 8px cards without shadows, neutral greys. The
+violet accent is kept. This is styling in the existing app, not the native WinUI 3 framework, so it
+looks the same on macOS and Windows.
+
