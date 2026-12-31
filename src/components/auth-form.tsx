@@ -98,7 +98,7 @@ export function AuthForm({ mode, localMail, desktop }: Props) {
         </Form>
       )}
       <div className="mt-4 flex flex-col gap-1 text-sm">
-        {mode === "login" && !desktop && <Link href="/forgot-password">{t("forgot")}</Link>}
+        {mode === "login" && <Link href="/forgot-password">{t("forgot")}</Link>}
         {mode === "login" && <Link href="/register">{t("noAccount")}</Link>}
         {mode !== "login" && <Link href="/login">{t("haveAccount")}</Link>}
       </div>

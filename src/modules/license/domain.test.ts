@@ -1,11 +1,11 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { readKey, statusOf, type License } from "./domain";
+import { isResetKey, readKey, statusOf, type License } from "./domain";
 
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
 
-function issue(license: License) {
+function issue(license: License & { reset?: string }) {
   const body = Buffer.from(JSON.stringify(license)).toString("base64url");
   return `${body}.${sign(null, Buffer.from(body), privateKey).toString("base64url")}`;
 }
@@ -23,6 +23,17 @@ describe("licence", () => {
     const forged = Buffer.from(JSON.stringify({ ...license, machine: "BBBB" }));
     expect(readKey(`${forged.toString("base64url")}.${key.split(".")[1]}`, "BBBB", pem)).toBeNull();
     expect(readKey("nonsense", "AAAA", pem)).toBeNull();
+  });
+
+  it("keeps reset keys and activation keys apart", () => {
+    const key = issue({ machine: "AAAA", shop: "", reset: "a@b.com", until: "2027-01-02" });
+    const asked = { machine: "AAAA", email: "A@B.com", today: "2027-01-02" };
+    expect(isResetKey(key, asked, pem)).toBe(true);
+    expect(isResetKey(key, { ...asked, today: "2027-01-03" }, pem)).toBe(false);
+    expect(isResetKey(key, { ...asked, email: "x@b.com" }, pem)).toBe(false);
+    expect(isResetKey(key, { ...asked, machine: "BBBB" }, pem)).toBe(false);
+    expect(isResetKey(issue(license), asked, pem)).toBe(false);
+    expect(readKey(key, "AAAA", pem)).toBeNull();
   });
 
   it("gives a trial, then expires, and honours paid dates", () => {

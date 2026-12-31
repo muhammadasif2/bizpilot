@@ -9,8 +9,8 @@ export type License = { machine: string; shop: string; until?: string };
 
 export type LicenseStatus = { state: "licensed" | "trial" | "expired"; daysLeft?: number };
 
-/** The licence inside a key, or null unless it was signed by us and made for this computer. */
-export function readKey(key: string, machine: string, publicKey: string): License | null {
+/** What a key says, or null unless we signed it for this computer. */
+function open(key: string, machine: string, publicKey: string) {
   try {
     const [body, signature] = key.replace(/\s/g, "").split(".");
     const signed = verify(
@@ -20,11 +20,29 @@ export function readKey(key: string, machine: string, publicKey: string): Licens
       Buffer.from(signature!, "base64url"),
     );
     if (!signed) return null;
-    const license = JSON.parse(Buffer.from(body!, "base64url").toString()) as License;
-    return license.machine === machine ? license : null;
+    const data = JSON.parse(Buffer.from(body!, "base64url").toString()) as License & {
+      reset?: string; // only in password reset keys
+    };
+    return data.machine === machine ? data : null;
   } catch {
     return null;
   }
+}
+
+/** The licence inside an activation key. A password reset key is not one. */
+export function readKey(key: string, machine: string, publicKey: string): License | null {
+  const data = open(key, machine, publicKey);
+  return data && !data.reset ? data : null;
+}
+
+/** A reset key names one account and stops working after the date in it. */
+export function isResetKey(
+  key: string,
+  { machine, email, today }: { machine: string; email: string; today: string },
+  publicKey: string,
+) {
+  const data = open(key, machine, publicKey);
+  return !!data?.until && data.reset === email.toLowerCase() && data.until >= today;
 }
 
 export function statusOf(license: License | null, startedAt: Date, now: Date): LicenseStatus {

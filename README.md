@@ -99,6 +99,16 @@ Leave the date off for a licence that never expires, then send the printed key t
 - A key works on one computer. A new computer needs a new key.
 - This is an offline check: it stops casual copying, not a determined programmer.
 
+**Forgotten password:** the desktop app sends no email. The shop opens **Forgot password** on the
+login screen and sends you the computer code and their login email; you run
+
+```bash
+npm run license -- reset ABCD-1234-ABCD-1234 owner@example.com
+```
+
+and send back the key, which works until tomorrow. Check that the person asking really is the owner:
+with this key, whoever sits at that computer can set the password.
+
 **Owner summary:** on Daily closing, **WhatsApp to owner** opens a message with the day's totals to
 the business phone number from Settings. Nothing is sent until you press send in WhatsApp.
 

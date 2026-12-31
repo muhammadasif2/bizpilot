@@ -74,4 +74,24 @@ test("first run, add a product, quit and reopen", async ({}, testInfo) => {
   await expect(page.getByRole("row", { name: /Desktop Sugar/ })).toContainText("12 pcs");
   await expect(page.getByRole("row", { name: /Added Later/ })).toHaveCount(0);
   await app.close();
+
+  // A forgotten password is changed with a key from the seller (needs the private key).
+  if (existsSync(`${homedir()}/.bizpilot-license/private.pem`)) {
+    ({ app, page } = await launch());
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    const code = await page.getByText(/^[0-9A-F]{4}(-[0-9A-F]{4}){3}$/).innerText();
+    const args = ["scripts/license.ts", "reset", code, "owner@desktop.test"];
+    const changed = `New-${Date.now()}`;
+    await page.getByLabel("Email").fill("owner@desktop.test");
+    await page.getByLabel("Reset key").fill(execFileSync("node", args, { encoding: "utf8" }));
+    await page.getByLabel("New password").fill(changed);
+    await page.getByRole("button", { name: "Change password" }).click();
+    await page.waitForURL(/\/login/); // the reset screen has an Email box too
+    await page.getByLabel("Email").fill("owner@desktop.test");
+    await page.getByLabel("Password").fill(changed);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("link", { name: "Inventory" })).toBeVisible();
+    await app.close();
+  }
 });

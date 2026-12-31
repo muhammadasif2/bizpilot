@@ -19,7 +19,13 @@
     "failed": "Something went wrong. Try again.",
     "haveAccount": "Already have an account? Sign in",
     "noAccount": "New here? Create an account",
-    "localMail": "Local test mode: no email is sent. Open the link from the server terminal or the .data/outbox folder."
+    "localMail": "Local test mode: no email is sent. Open the link from the server terminal or the .data/outbox folder.",
+    "resetIntro": "Send this computer's code and your email to the person who sold you BizPilot. They will send back a reset key that works until tomorrow.",
+    "machine": "This computer's code",
+    "resetKey": "Reset key",
+    "newPassword": "New password",
+    "changePassword": "Change password",
+    "resetNoUser": "No account on this computer uses that email."
   },
   "business": {
     "setup": "Set up your business",
