@@ -168,7 +168,11 @@
     "countType": "Count",
     "categories": "Categories",
     "brands": "Brands",
-    "units": "Units"
+    "units": "Units",
+    "new_categories": "New category",
+    "new_brands": "New brand",
+    "new_units": "New unit",
+    "addName": "Add"
   },
   "purchasing": {
     "suppliers": "Suppliers",

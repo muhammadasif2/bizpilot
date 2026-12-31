@@ -80,7 +80,11 @@ export function InventoryTable(props: Props) {
           </span>
         )}
         <Space className="ms-auto" wrap>
-          {props.canManage && <Link href="/inventory/lists">{t("lists")}</Link>}
+          {props.canManage && (
+            <Link href="/inventory/lists">
+              <Button>{t("lists")}</Button>
+            </Link>
+          )}
           {props.canMove && <Link href="/inventory/history">{t("history")}</Link>}
           {props.canManage && (
             <>

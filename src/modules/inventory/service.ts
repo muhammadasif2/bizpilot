@@ -453,6 +453,17 @@ export async function listNames(ctx: Ctx) {
   });
 }
 
+/** Adds a category, brand or unit. One that already exists (in any case) is left as it is. */
+export async function addListItem(ctx: Ctx, kind: ListKind, name: string) {
+  assertPermission(ctx.permissions, "products.manage");
+  const clean = name.trim().slice(0, kind === "units" ? 30 : 60);
+  if (!clean) return;
+  await withTenant(ctx, async (tx) => {
+    const id = await nameId(tx, ctx, kind, clean);
+    await audit(tx, ctx, `${kind}.add`, id, { name: clean });
+  });
+}
+
 export async function renameListItem(ctx: Ctx, kind: ListKind, id: string, name: string) {
   assertPermission(ctx.permissions, "products.manage");
   const clean = name.trim().slice(0, 60);

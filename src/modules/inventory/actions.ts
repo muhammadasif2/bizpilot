@@ -30,6 +30,10 @@ export async function importAction(form: FormData) {
     return importProducts(ctx, await readRows(data, name.endsWith(".csv") ? "csv" : "xlsx"));
   });
 }
+export async function addListAction(kind: ListKind, name: string) {
+  if (!LIST_KINDS.includes(kind)) return;
+  return attempt((ctx) => service.addListItem(ctx, kind, String(name)));
+}
 export async function renameListAction(kind: ListKind, id: string, name: string) {
   if (!LIST_KINDS.includes(kind)) return;
   return attempt((ctx) => service.renameListItem(ctx, kind, id, name));

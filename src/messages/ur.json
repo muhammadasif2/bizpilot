@@ -168,7 +168,11 @@
     "countType": "گنتی",
     "categories": "کیٹیگریز",
     "brands": "برانڈز",
-    "units": "یونٹس"
+    "units": "یونٹس",
+    "new_categories": "نئی کیٹیگری",
+    "new_brands": "نیا برانڈ",
+    "new_units": "نیا یونٹ",
+    "addName": "شامل کریں"
   },
   "purchasing": {
     "suppliers": "سپلائرز",

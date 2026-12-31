@@ -1,7 +1,8 @@
 "use client";
 
-import { PlusOutlined, UploadOutlined } from "@ant-design/icons";
+import { DownOutlined, PlusOutlined, UploadOutlined } from "@ant-design/icons";
 import { App, AutoComplete, Avatar, Button, Form, Input, InputNumber, Space, Upload } from "antd";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
@@ -25,8 +26,16 @@ export function ProductForm({ productId, initial, hasImage, names }: Props) {
 
   const options = (list: Named, extra: string[] = []) =>
     [...new Set([...list.map((l) => l.name), ...extra])].map((value) => ({ value }));
-  const matches = (input: string, option?: { value: string }) =>
-    !!option?.value.toLowerCase().includes(input.toLowerCase());
+  /** Narrows while typing; a box already holding one of the names still offers them all. */
+  const picker = (choices: { value: string }[]) => ({
+    options: choices,
+    suffixIcon: <DownOutlined />,
+    showSearch: {
+      filterOption: (input: string, option?: { value: string }) =>
+        choices.some((c) => c.value === input) ||
+        !!option?.value.toLowerCase().includes(input.toLowerCase()),
+    },
+  });
 
   function submit({ image, ...values }: ProductInput & { image?: { file: File }[] | File }) {
     start(async () => {
@@ -57,19 +66,18 @@ export function ProductForm({ productId, initial, hasImage, names }: Props) {
           <Input maxLength={150} />
         </Form.Item>
         <Form.Item name="category" label={t("category")}>
-          <AutoComplete
-            options={options(names.categories)}
-            showSearch={{ filterOption: matches }}
-          />
+          <AutoComplete {...picker(options(names.categories))} />
         </Form.Item>
         <Form.Item name="brand" label={t("brand")}>
-          <AutoComplete options={options(names.brands)} showSearch={{ filterOption: matches }} />
+          <AutoComplete {...picker(options(names.brands))} />
         </Form.Item>
-        <Form.Item name="unit" label={t("unit")} rules={[{ required: true }]}>
-          <AutoComplete
-            options={options(names.units, UNIT_SUGGESTIONS)}
-            showSearch={{ filterOption: matches }}
-          />
+        <Form.Item
+          name="unit"
+          label={t("unit")}
+          rules={[{ required: true }]}
+          extra={<Link href="/inventory/lists">{t("lists")}</Link>}
+        >
+          <AutoComplete {...picker(options(names.units, UNIT_SUGGESTIONS))} />
         </Form.Item>
         <Form.Item
           name="image"
