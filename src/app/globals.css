@@ -66,12 +66,13 @@ aside,
 }
 
 /* Printing a page with a receipt prints only the receipt, sized for an 80mm roll. */
+/* The "body" prefix below matters: without it the hiding rule wins and the page prints blank. */
 @media print {
   body:has(.receipt) * {
     visibility: hidden;
   }
-  .receipt,
-  .receipt * {
+  body .receipt,
+  body .receipt * {
     visibility: visible;
     color: #000 !important;
   }
@@ -87,11 +88,18 @@ aside,
 }
 
 @media print {
+  body:has(.printable) .titlebar {
+    display: none;
+  }
+  .printable td,
+  .printable th {
+    border-color: #555 !important;
+  }
   body:has(.printable) * {
     visibility: hidden;
   }
-  .printable,
-  .printable * {
+  body .printable,
+  body .printable * {
     visibility: visible;
     color: #000 !important;
     background: #fff !important;

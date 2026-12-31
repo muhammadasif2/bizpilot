@@ -1,7 +1,7 @@
 // Desktop shell: starts a private PostgreSQL and the BizPilot server, then opens one window.
 // Everything stays on this computer, in the app's data folder.
 import { execFileSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   chmodSync,
   cpSync,
@@ -23,9 +23,10 @@ import pg from "pg";
 const data = app.getPath("userData");
 const resources = process.resourcesPath;
 const pgData = path.join(data, "database");
-const bin = (name) => path.join(resources, "pgsql", "bin", name);
+const windows = process.platform === "win32";
+const bin = (name) => path.join(resources, "pgsql", "bin", windows ? `${name}.exe` : name);
 // Without a locale, PostgreSQL refuses to start when macOS launches the app from Finder.
-const pgEnv = { ...process.env, LC_ALL: "en_US.UTF-8" };
+const pgEnv = windows ? process.env : { ...process.env, LC_ALL: "en_US.UTF-8" };
 const run = (name, args) => execFileSync(bin(name), args, { env: pgEnv, stdio: "ignore" });
 
 // A copy of everything, made on every quit. A test run keeps its copies inside its own folder.
@@ -112,7 +113,7 @@ async function chooseRestore() {
 function buildMenu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      { role: "appMenu" },
+      { role: windows ? "fileMenu" : "appMenu" },
       {
         label: "Backup",
         submenu: [
@@ -143,6 +144,19 @@ const freePort = (wanted) =>
     });
   });
 
+/** A short code naming this computer, so an activation key works only here. */
+function machineCode() {
+  const [command, args] = windows
+    ? ["reg", ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"]]
+    : ["ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"]];
+  const output = execFileSync(command, args, { encoding: "utf8" });
+  const id = output.match(
+    windows ? /MachineGuid\s+REG_SZ\s+(\S+)/ : /IOPlatformUUID" = "([^"]+)"/,
+  )[1];
+  const hash = createHash("sha256").update(id).digest("hex").slice(0, 16).toUpperCase();
+  return hash.match(/.{4}/g).join("-");
+}
+
 async function startDatabase(secret) {
   if (!existsSync(path.join(pgData, "PG_VERSION"))) {
     const passwordFile = path.join(data, "initial-password");
@@ -156,7 +170,7 @@ async function startDatabase(secret) {
       "--auth=scram-sha-256",
       "-E",
       "UTF8",
-      "--locale=en_US.UTF-8",
+      windows ? "--locale=C" : "--locale=en_US.UTF-8", // Windows has other locale names
       `--pwfile=${passwordFile}`,
     ]);
     rmSync(passwordFile);
@@ -171,7 +185,8 @@ async function startDatabase(secret) {
     "-l",
     path.join(data, "database.log"),
     "-o",
-    `-p ${port} -h 127.0.0.1 -k ''`,
+    // Windows has no socket folder to switch off.
+    windows ? `-p ${port} -h 127.0.0.1` : `-p ${port} -h 127.0.0.1 -k ''`,
     "-w",
     "start",
   ]);
@@ -216,6 +231,8 @@ async function startServer(databaseUrl, authSecret) {
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
       APP_MODE: "desktop",
+      LICENSE_FILE: path.join(data, "license.key"),
+      MACHINE_CODE: machineCode(),
       DATABASE_URL: databaseUrl,
       BETTER_AUTH_SECRET: authSecret,
       BETTER_AUTH_URL: address,
@@ -261,7 +278,11 @@ async function start() {
     });
     await window.loadURL(address);
   } catch (error) {
-    dialog.showErrorBox("BizPilot could not start", `${error.message}\n\nLogs: ${data}`);
+    // The bundled PostgreSQL needs Microsoft's runtime, which a fresh Windows PC may not have.
+    const hint = windows
+      ? '\n\nIf this is a new computer, install "Microsoft Visual C++ Redistributable (x64)" and open BizPilot again.'
+      : "";
+    dialog.showErrorBox("BizPilot could not start", `${error.message}${hint}\n\nLogs: ${data}`);
     app.quit();
   }
 }

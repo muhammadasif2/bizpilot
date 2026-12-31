@@ -28,6 +28,9 @@ test("sell on udhaar, see the khata, collect money and return", async ({ page })
   await expect(page.getByText("Udhaar: 200")).toBeVisible();
   await page.keyboard.press("F9");
   await expect(page.locator(".receipt")).toContainText("SALE-1");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".receipt")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
 
   await page.getByRole("button", { name: "Return goods" }).click();
   await page.getByRole("dialog").getByRole("spinbutton").fill("1");

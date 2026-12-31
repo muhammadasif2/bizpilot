@@ -11,6 +11,24 @@ mac:
   icon: icon.png
   category: public.app-category.business
   identity: null
+  extraResources:
+    - from: node_modules/@embedded-postgres/darwin-x64/native
+      to: pgsql
+win:
+  target: nsis
+  icon: icon.png
+  extraResources:
+    # Unpacked by "npm run fetch:win"; npm will not install a Windows package on a Mac.
+    - from: vendor/windows-pg/package/native
+      to: pgsql
+      filter: ["**/*", "!bin/wx*", "!bin/testplug.dll"]
+    - from: vendor/vcredist/vc_redist.x64.exe
+      to: vc_redist.x64.exe
+nsis:
+  include: installer.nsh
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: BizPilot-Setup-${version}.${ext}
 extraResources:
   # The Next.js server. Never ship .env or development files.
   - from: ../.next/standalone
@@ -23,5 +41,3 @@ extraResources:
     to: server/.next/static
   - from: ../src/db/migrations
     to: migrations
-  - from: node_modules/@embedded-postgres/darwin-x64/native
-    to: pgsql

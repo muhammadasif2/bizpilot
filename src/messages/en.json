@@ -55,7 +55,8 @@
     "notifications": "Notifications",
     "theme": "Toggle dark mode",
     "menu": "Menu",
-    "expenses": "Expenses"
+    "expenses": "Expenses",
+    "closing": "Daily closing"
   },
   "dashboard": {
     "greeting": "Hey {name} 👋, welcome back!",
@@ -90,7 +91,9 @@
     "NOT_ALLOWED": "This can no longer be done.",
     "CUSTOMER_REQUIRED": "Choose a customer to give udhaar.",
     "CREDIT_LIMIT": "This is over the customer's udhaar limit.",
-    "PRICE_LOCKED": "Only the owner or manager can change prices, discount or tax."
+    "PRICE_LOCKED": "Only the owner or manager can change prices, discount or tax.",
+    "LICENSE_EXPIRED": "The trial has ended. Activate BizPilot in Settings.",
+    "BAD_KEY": "This key is not valid for this computer."
   },
   "inventory": {
     "writeOffTitle": "This product still has stock",
@@ -341,5 +344,53 @@
     "best": "Best selling (quantity)",
     "slow": "Not sold for 30 days (stock value)",
     "nothing": "Nothing in this period."
+  },
+  "closing": {
+    "date": "Date",
+    "isSaved": "Saved",
+    "notSaved": "Not saved yet",
+    "expenses": "Shop expenses",
+    "expenseName": "Expense name",
+    "amount": "Amount",
+    "addExpense": "Add expense line",
+    "remove": "Remove line",
+    "nameNeeded": "Write what this was for",
+    "factory": "Factory bill",
+    "factoryBill": "Factory bill (F.B)",
+    "previousPending": "Previous pending (P.Pending)",
+    "salePrice": "Sale price of goods (S.P)",
+    "purchasePrice": "Purchase price of goods (P.P)",
+    "pack": "T.F.B / Pack (minus from T.C)",
+    "pendingDiffers": "Pending saved on {date} was {amount}. Check P.Pending.",
+    "cash": "Cash and sale",
+    "totalCash": "Total cash (T.C) = Pack + note count: {amount}",
+    "previousCash": "Cash left last night (P.I)",
+    "advance": "Advance (ADV)",
+    "systemSale": "System sale (NS SYS)",
+    "usePos": "Use today's BizPilot sales: {amount}",
+    "notes": "Note count",
+    "oldCash": "Old",
+    "otherCash": "Other",
+    "leftCash": "Left in drawer tonight",
+    "save": "Save day",
+    "print": "Print report",
+    "recent": "Saved days",
+    "pending": "Pending",
+    "difference": "Excess / less",
+    "sendOwner": "WhatsApp to owner",
+    "noPhone": "Add the owner's phone number in Settings to send the summary",
+    "summary": "{shop} — {date}\nNet sale: {sale}\nExcess / less: {difference}\nExpenses: {expense}\nPack paid: {pack}\nPending: {pending}\nCash in hand: {inHand}"
+  },
+  "license": {
+    "title": "Licence",
+    "licensed": "Activated.",
+    "licensedDays": "Activated. {days} days left.",
+    "trialDays": "Free trial: {days} days left.",
+    "trial": "Free trial.",
+    "expired": "The trial has ended. You can see and print your records, but not add new ones.",
+    "machine": "This computer's code",
+    "key": "Paste the activation key",
+    "activate": "Activate",
+    "activated": "Activated"
   }
 }

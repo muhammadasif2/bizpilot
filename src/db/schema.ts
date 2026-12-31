@@ -19,6 +19,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { Closing } from "../modules/closing/schema.ts";
 import { v7 as uuidv7 } from "uuid";
 
 const id = () =>
@@ -697,6 +698,22 @@ export const expenses = pgTable(
     index("expenses_org_date_idx").on(t.organizationId, t.date),
     check("expenses_amount", sql`${t.amount} > 0`),
   ],
+);
+
+/** The daily "Shop Summary" sheet. Only what was typed is stored; totals are worked out. */
+export const dailyClosings = pgTable(
+  "daily_closings",
+  {
+    id: id(),
+    organizationId: orgId(),
+    branchId: branchId(),
+    date: docDate(),
+    data: jsonb("data").$type<Closing>().notNull(),
+    createdBy: createdBy(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique("daily_closings_day_uq").on(t.organizationId, t.branchId, t.date)],
 );
 
 export const ACCOUNTS = [

@@ -55,7 +55,8 @@
     "notifications": "اطلاعات",
     "theme": "ڈارک موڈ",
     "menu": "مینو",
-    "expenses": "خرچے"
+    "expenses": "خرچے",
+    "closing": "روزانہ حساب"
   },
   "dashboard": {
     "greeting": "خوش آمدید {name} 👋",
@@ -90,7 +91,9 @@
     "NOT_ALLOWED": "اب یہ نہیں کیا جا سکتا۔",
     "CUSTOMER_REQUIRED": "ادھار کے لیے گاہک منتخب کریں۔",
     "CREDIT_LIMIT": "یہ گاہک کی ادھار حد سے زیادہ ہے۔",
-    "PRICE_LOCKED": "قیمت، رعایت یا ٹیکس صرف مالک یا مینیجر بدل سکتا ہے۔"
+    "PRICE_LOCKED": "قیمت، رعایت یا ٹیکس صرف مالک یا مینیجر بدل سکتا ہے۔",
+    "LICENSE_EXPIRED": "آزمائش ختم ہو گئی۔ Settings میں BizPilot ایکٹیویٹ کریں۔",
+    "BAD_KEY": "یہ key اس کمپیوٹر کے لیے درست نہیں۔"
   },
   "inventory": {
     "writeOffTitle": "اس پروڈکٹ کا اسٹاک ابھی باقی ہے",
@@ -341,5 +344,53 @@
     "best": "سب سے زیادہ بکنے والی چیزیں (مقدار)",
     "slow": "30 دن سے نہیں بکا (مال کی مالیت)",
     "nothing": "اس مدت میں کچھ نہیں۔"
+  },
+  "closing": {
+    "date": "تاریخ",
+    "isSaved": "محفوظ ہے",
+    "notSaved": "ابھی محفوظ نہیں",
+    "expenses": "دکان کے خرچے",
+    "expenseName": "خرچے کا نام",
+    "amount": "رقم",
+    "addExpense": "خرچہ شامل کریں",
+    "remove": "لائن ہٹائیں",
+    "nameNeeded": "لکھیں یہ خرچہ کس کا ہے",
+    "factory": "فیکٹری بل",
+    "factoryBill": "فیکٹری بل (F.B)",
+    "previousPending": "پچھلا باقی (P.Pending)",
+    "salePrice": "مال کی قیمتِ فروخت (S.P)",
+    "purchasePrice": "مال کی قیمتِ خرید (P.P)",
+    "pack": "T.F.B / پیک (T.C سے منفی)",
+    "pendingDiffers": "{date} کا محفوظ باقی {amount} تھا۔ P.Pending دیکھ لیں۔",
+    "cash": "نقدی اور سیل",
+    "totalCash": "کل نقدی (T.C) = پیک + نوٹوں کی گنتی: {amount}",
+    "previousCash": "رات کو گلے میں چھوڑی رقم (P.I)",
+    "advance": "ایڈوانس (ADV)",
+    "systemSale": "سسٹم سیل (NS SYS)",
+    "usePos": "آج کی BizPilot سیل لیں: {amount}",
+    "notes": "نوٹوں کی گنتی",
+    "oldCash": "پرانے",
+    "otherCash": "دیگر",
+    "leftCash": "آج رات گلے میں چھوڑی رقم",
+    "save": "دن محفوظ کریں",
+    "print": "رپورٹ پرنٹ کریں",
+    "recent": "محفوظ دن",
+    "pending": "باقی",
+    "difference": "زیادہ / کم",
+    "sendOwner": "مالک کو WhatsApp کریں",
+    "noPhone": "خلاصہ بھیجنے کے لیے Settings میں مالک کا فون نمبر لکھیں",
+    "summary": "{shop} — {date}\nنیٹ سیل: {sale}\nزیادہ / کم: {difference}\nخرچے: {expense}\nپیک دیا: {pack}\nباقی: {pending}\nہاتھ میں نقدی: {inHand}"
+  },
+  "license": {
+    "title": "لائسنس",
+    "licensed": "ایکٹیویٹ ہے۔",
+    "licensedDays": "ایکٹیویٹ ہے۔ {days} دن باقی۔",
+    "trialDays": "مفت آزمائش: {days} دن باقی۔",
+    "trial": "مفت آزمائش۔",
+    "expired": "آزمائش ختم ہو گئی۔ آپ ریکارڈ دیکھ اور پرنٹ کر سکتے ہیں، نیا اندراج نہیں کر سکتے۔",
+    "machine": "اس کمپیوٹر کا کوڈ",
+    "key": "ایکٹیویشن key یہاں لگائیں",
+    "activate": "ایکٹیویٹ کریں",
+    "activated": "ایکٹیویٹ ہو گیا"
   }
 }

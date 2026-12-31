@@ -1,4 +1,6 @@
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { _electron, expect, test } from "@playwright/test";
 
 // Drives the real Mac app with a throwaway data folder.
@@ -26,6 +28,19 @@ test("first run, add a product, quit and reopen", async ({}, testInfo) => {
   await page.getByTitle("Retail shop").click();
   await page.getByRole("button", { name: "Create business" }).click();
   await expect(page.getByRole("heading", { name: /welcome back/ })).toBeVisible();
+
+  // A new business is on trial; a key made for this computer activates it.
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByText("Free trial: 14 days left.").first()).toBeVisible();
+  const code = await page.getByText(/^[0-9A-F]{4}(-[0-9A-F]{4}){3}$/).innerText();
+  // Only the seller has the private key, so elsewhere this part is skipped.
+  if (existsSync(`${homedir()}/.bizpilot-license/private.pem`)) {
+    const args = ["scripts/license.ts", "issue", code, "Desktop Store"];
+    const key = execFileSync("node", args, { encoding: "utf8" }).trim();
+    await page.getByLabel("Paste the activation key").fill(key);
+    await page.getByRole("button", { name: "Activate" }).click();
+    await expect(page.getByText("Activated.")).toBeVisible();
+  }
 
   await page.getByRole("link", { name: "Inventory" }).click();
   await page.getByRole("button", { name: "Add product" }).click();

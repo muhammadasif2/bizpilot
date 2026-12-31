@@ -11,6 +11,9 @@ const schema = z
     VERCEL_ENV: z.string().optional(),
     // Set by the desktop app: one computer, no mail server, so no email verification.
     APP_MODE: z.enum(["web", "desktop"]).default("web"),
+    // Set by the desktop app: where the activation key is kept, and which computer this is.
+    LICENSE_FILE: z.string().optional(),
+    MACHINE_CODE: z.string().optional(),
   })
   .refine((e) => e.EMAIL_TRANSPORT !== "resend" || e.RESEND_API_KEY, {
     message: "RESEND_API_KEY is required when EMAIL_TRANSPORT=resend",

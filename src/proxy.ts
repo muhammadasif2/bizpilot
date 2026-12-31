@@ -13,6 +13,7 @@ export const config = {
     "/pos/:path*",
     "/sales/:path*",
     "/customers/:path*",
+    "/closing/:path*",
     "/expenses/:path*",
     "/reports/:path*",
     "/inventory/:path*",

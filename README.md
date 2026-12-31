@@ -70,6 +70,56 @@ npm run dev             # http://localhost:3000
 3. Customers: see each khata, receive money, or send a WhatsApp reminder. The reminder only opens
    WhatsApp with the message typed; you press send.
 
+## Daily closing (Shop Summary)
+
+For shops that close each day against a factory bill. Open **Daily closing**, pick the date, type the
+day's expenses, factory bill, goods prices, pack, system sale and note count, then save and
+print. The formulas are in `src/modules/closing/domain.ts`.
+
+- T.C is worked out as Pack + note count, so I.T always equals the note count.
+- Pending and the cash left in the drawer carry into the next saved day.
+- Saving a date again corrects it; every version stays in the audit log.
+- These figures are a sheet of their own: they are not posted to Expenses, Reports or the journal.
+- Owners and managers only.
+
+## Licence (desktop app only)
+
+A new business gets a 14-day trial (`TRIAL_DAYS` in `src/modules/license/domain.ts`). After that,
+records can be seen and printed but nothing new can be added. To activate a shop, take the computer
+code from its **Settings** screen and run:
+
+```bash
+npm run license -- issue ABCD-1234-ABCD-1234 "Shop name" 2027-12-31
+```
+
+Leave the date off for a licence that never expires, then send the printed key to the shop.
+
+- The private key is in `~/.bizpilot-license/private.pem`. Back it up and never commit or share it.
+  Without it no new keys can be made.
+- A key works on one computer. A new computer needs a new key.
+- This is an offline check: it stops casual copying, not a determined programmer.
+
+**Owner summary:** on Daily closing, **WhatsApp to owner** opens a message with the day's totals to
+the business phone number from Settings. Nothing is sent until you press send in WhatsApp.
+
+## Windows installer (built on the Mac, not yet tried on Windows)
+
+```bash
+npm --prefix desktop run fetch:win
+```
+
+```bash
+npm run desktop:build:win
+```
+
+The result is `desktop/dist/BizPilot-Setup-<version>.exe` (64-bit Windows 10 or 11).
+
+- The installer carries the Microsoft Visual C++ Redistributable (x64), which the database needs, and
+  installs it if missing. Windows asks for permission at that step.
+- The installer is not code-signed, so Windows SmartScreen warns: **More info → Run anyway**.
+- Before selling, try on a real PC: install, create a business, sell, quit, reopen, activate,
+  print, and restore a backup.
+
 ## Environment variables
 
 Documented in [.env.example](.env.example). With `EMAIL_TRANSPORT=outbox`, verification and reset

@@ -8,7 +8,9 @@
   "main": "main.mjs",
   "scripts": {
     "predist": "node node_modules/@embedded-postgres/darwin-x64/scripts/hydrate-symlinks.js",
-    "dist": "electron-builder --mac"
+    "dist": "electron-builder --mac",
+    "fetch:win": "node fetch-windows.mjs",
+    "dist:win": "electron-builder --win --x64"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

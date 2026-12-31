@@ -13,7 +13,9 @@ export class AppError extends Error {
       | "NOT_ALLOWED"
       | "CUSTOMER_REQUIRED"
       | "CREDIT_LIMIT"
-      | "PRICE_LOCKED",
+      | "PRICE_LOCKED"
+      | "LICENSE_EXPIRED"
+      | "BAD_KEY",
     public row?: number,
   ) {
     super(code);

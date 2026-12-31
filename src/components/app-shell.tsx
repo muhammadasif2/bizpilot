@@ -3,6 +3,7 @@
 import {
   AppstoreOutlined,
   BellOutlined,
+  CalculatorOutlined,
   DollarOutlined,
   HomeOutlined,
   InboxOutlined,
@@ -15,7 +16,7 @@ import {
   ShoppingOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
-import { Avatar, Button, Drawer, Input } from "antd";
+import { Alert, Avatar, Button, Drawer, Input } from "antd";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -30,6 +31,7 @@ const NAV = [
   { key: "inventory", href: "/inventory", icon: <AppstoreOutlined /> },
   { key: "suppliers", href: "/suppliers", icon: <InboxOutlined /> },
   { key: "purchases", href: "/purchases", icon: <ShoppingOutlined /> },
+  { key: "closing", href: "/closing", icon: <CalculatorOutlined /> },
   { key: "expenses", href: "/expenses", icon: <DollarOutlined /> },
   { key: "reports", href: "/reports", icon: <LineChartOutlined /> },
   { key: "settings", href: "/settings", icon: <SettingOutlined /> },
@@ -37,7 +39,7 @@ const NAV = [
 
 const PURCHASING: string[] = ["suppliers", "purchases"];
 const SELLING: string[] = ["sales", "customers"];
-const FINANCE: string[] = ["expenses", "reports"];
+const FINANCE: string[] = ["closing", "expenses", "reports"];
 // Sales history and receipts belong to the sales item too.
 const under = (pathname: string, href: string) =>
   pathname.startsWith(href) || (href === "/pos" && pathname.startsWith("/sales"));
@@ -49,6 +51,7 @@ type Props = {
   canPurchase: boolean;
   canSell: boolean;
   canFinance: boolean;
+  license: { state: "licensed" | "trial" | "expired"; daysLeft?: number };
   children: React.ReactNode;
 };
 
@@ -59,9 +62,11 @@ export function AppShell({
   canPurchase,
   canSell,
   canFinance,
+  license,
   children,
 }: Props) {
   const t = useTranslations("nav");
+  const tl = useTranslations("license");
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -115,9 +120,7 @@ export function AppShell({
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <aside className="hidden w-[220px] shrink-0 p-2 lg:block">
-        {sidebar}
-      </aside>
+      <aside className="hidden w-[220px] shrink-0 p-2 lg:block">{sidebar}</aside>
       <Drawer open={open} onClose={() => setOpen(false)} placement="left" size={260}>
         {sidebar}
       </Drawer>
@@ -143,6 +146,17 @@ export function AppShell({
           <PreferenceButtons />
         </header>
         <main className="flex-1 overflow-auto rounded-ss-lg border-s border-t border-(--line) bg-(--layer) p-4">
+          {license.state !== "licensed" && (
+            <Alert
+              className="!mb-4"
+              showIcon
+              type={license.state === "expired" ? "error" : "info"}
+              title={tl(license.daysLeft ? "trialDays" : "expired", {
+                days: license.daysLeft ?? 0,
+              })}
+              action={<Link href="/settings">{tl("activate")}</Link>}
+            />
+          )}
           {children}
         </main>
       </div>

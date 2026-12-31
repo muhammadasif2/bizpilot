@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "desktop:build:win": "BUILD_DESKTOP=1 next build && npm --prefix desktop run dist:win",
     "desktop:build": "BUILD_DESKTOP=1 next build && npm --prefix desktop run dist",
     "start": "next start",
     "lint": "eslint .",
@@ -20,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "license": "node scripts/license.ts",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
