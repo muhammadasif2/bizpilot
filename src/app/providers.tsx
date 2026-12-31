@@ -1,6 +1,7 @@
 "use client";
 
 import { App, ConfigProvider, theme } from "antd";
+import { KeyboardNav } from "@/components/keyboard-nav";
 
 export function Providers(props: { dark: boolean; rtl: boolean; children: React.ReactNode }) {
   // Windows 11 (WinUI 3 / Fluent) surfaces: 4px controls, 8px cards, neutral greys.
@@ -27,6 +28,7 @@ export function Providers(props: { dark: boolean; rtl: boolean; children: React.
         components: { Table: { ...table, headerSplitColor: "transparent", cellPaddingBlock: 10 } },
       }}
     >
+      <KeyboardNav />
       <App>{props.children}</App>
     </ConfigProvider>
   );

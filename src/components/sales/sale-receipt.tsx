@@ -41,7 +41,10 @@ export function SaleReceipt({
     <div className="mx-auto flex max-w-md flex-col gap-3">
       <div className="flex gap-2">
         <Link href="/pos" className="me-auto">
-          <Button type="primary">{t("newSale")}</Button>
+          {/* Focused, so Enter starts the next bill. */}
+          <Button type="primary" autoFocus>
+            {t("newSale")}
+          </Button>
         </Link>
         {trusted && (
           <Button

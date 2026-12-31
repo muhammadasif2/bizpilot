@@ -61,6 +61,7 @@ export function ClosingForm({
   const [form] = Form.useForm<Values>();
   const [dirty, setDirty] = useState(!data.saved);
   const [pending, run] = useSubmit();
+  const [added, setAdded] = useState(false); // a line added by hand takes the cursor
   const initial: Values = data.saved ?? {
     expenses: [{} as Closing["expenses"][number]],
     previousPending: data.previous?.pending,
@@ -137,7 +138,15 @@ export function ClosingForm({
                         }),
                       ]}
                     >
-                      <AutoComplete options={names} placeholder={t("expenseName")} />
+                      <AutoComplete
+                        options={names}
+                        showSearch={{
+                          filterOption: (q, o) =>
+                            !!o?.value.toLowerCase().includes(q.toLowerCase()),
+                        }}
+                        placeholder={t("expenseName")}
+                        autoFocus={added}
+                      />
                     </Form.Item>
                     <Form.Item name={[field.name, "amount"]} className="!mb-2 w-36">
                       <InputNumber
@@ -154,7 +163,14 @@ export function ClosingForm({
                     />
                   </div>
                 ))}
-                <Button icon={<PlusOutlined />} onClick={() => add({})}>
+                <Button
+                  data-key-stop
+                  icon={<PlusOutlined />}
+                  onClick={() => {
+                    setAdded(true);
+                    add({});
+                  }}
+                >
                   {t("addExpense")}
                 </Button>
               </>

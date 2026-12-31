@@ -1,7 +1,7 @@
 "use client";
 
 import { DeleteOutlined, UserAddOutlined } from "@ant-design/icons";
-import { Button, Empty, Input, InputNumber, Select, Table, type InputRef } from "antd";
+import { App, Button, Empty, Input, InputNumber, Select, Table, type InputRef } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -29,9 +29,11 @@ type Props = { products: PosProduct[]; customers: Customer[]; trusted: boolean }
 export function Pos({ products, customers, trusted }: Props) {
   const t = useTranslations("sales");
   const router = useRouter();
+  const { message } = App.useApp();
   const search = useRef<InputRef>(null);
   const [saleId] = useState(() => uuidv7()); // one id per bill, so it is saved once
   const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState(0); // the highlighted row under the search box
   const [lines, setLines] = useState<Line[]>([]);
   const [customerId, setCustomerId] = useState<string>();
   const [discount, setDiscount] = useState<number | null>(null);
@@ -51,7 +53,9 @@ export function Pos({ products, customers, trusted }: Props) {
 
   const q = query.trim().toLowerCase();
   const matches = q
-    ? products.filter((p) => `${p.name} ${p.sku} ${p.barcode ?? ""}`.toLowerCase().includes(q))
+    ? products
+        .filter((p) => `${p.name} ${p.sku} ${p.barcode ?? ""}`.toLowerCase().includes(q))
+        .slice(0, 8)
     : [];
 
   function add(product: PosProduct) {
@@ -61,6 +65,7 @@ export function Pos({ products, customers, trusted }: Props) {
         : [...current, { ...product, quantity: 1 }],
     );
     setQuery("");
+    setPicked(0);
     search.current?.focus();
   }
   const change = (id: string, values: Partial<Line>) =>
@@ -69,8 +74,27 @@ export function Pos({ products, customers, trusted }: Props) {
   /** A scanner types the code and presses Enter: an exact code wins over a name match. */
   function enter() {
     const exact = products.find((p) => p.barcode?.toLowerCase() === q || p.sku.toLowerCase() === q);
-    const product = exact ?? matches[0];
-    if (q && product) add(product);
+    // A long number is a barcode: never guess another product from part of it.
+    const product = exact ?? (/^\d{6,}$/.test(q) ? undefined : matches[picked]);
+    // Nothing typed: the bill is complete, go to the money. Enter again saves it.
+    if (!q) {
+      if (lines.length) document.querySelector<HTMLElement>("[data-enter-save]")?.focus();
+      return;
+    }
+    if (product) return add(product);
+    // Say so and empty the box, or the next scan is typed onto the end of this one.
+    message.warning(`${t("noMatch")} (${query.trim()})`);
+    setQuery("");
+    setPicked(0);
+  }
+
+  function arrows(event: React.KeyboardEvent) {
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!step || !matches.length) return;
+    event.preventDefault(); // keep the cursor where it is in the box
+    const next = (picked + step + matches.length) % matches.length;
+    setPicked(next);
+    document.getElementById(`match-${next}`)?.scrollIntoView({ block: "nearest" });
   }
 
   function save() {
@@ -103,7 +127,7 @@ export function Pos({ products, customers, trusted }: Props) {
   });
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">
+    <div data-keys className="grid gap-4 xl:grid-cols-[1fr_20rem]">
       <section className="card p-4">
         <div className="relative mb-3 flex gap-2">
           <Input
@@ -113,7 +137,12 @@ export function Pos({ products, customers, trusted }: Props) {
             aria-label={t("scan")}
             placeholder={t("scan")}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPicked(0);
+            }}
+            onKeyDown={arrows}
+            data-own={q ? "all" : "enter"}
             onPressEnter={enter}
           />
           <Link href="/sales">
@@ -121,11 +150,14 @@ export function Pos({ products, customers, trusted }: Props) {
           </Link>
           {q && (
             <div className="card absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-auto p-1">
-              {matches.slice(0, 8).map((p) => (
+              {matches.map((p, i) => (
                 <button
                   key={p.id}
+                  id={`match-${i}`}
                   type="button"
-                  className="flex w-full cursor-pointer gap-3 rounded-md px-3 py-2 text-start hover:bg-[#7c6cf2]/10"
+                  aria-current={i === picked}
+                  className={`flex w-full cursor-pointer gap-3 rounded-md px-3 py-2 text-start hover:bg-[#7c6cf2]/10 ${i === picked ? "bg-[#7c6cf2]/20" : ""}`}
+                  onMouseEnter={() => setPicked(i)}
                   onClick={() => add(p)}
                 >
                   <span className="flex-1">{p.name}</span>
@@ -237,6 +269,7 @@ export function Pos({ products, customers, trusted }: Props) {
           className="!w-full"
           size="large"
           aria-label={t("received")}
+          data-enter-save
           placeholder={t("receivedHint")}
           min={0}
           value={paid}
@@ -258,6 +291,7 @@ export function Pos({ products, customers, trusted }: Props) {
         )}
         <Button
           type="primary"
+          data-save
           size="large"
           disabled={!lines.length}
           loading={pending}
@@ -265,6 +299,7 @@ export function Pos({ products, customers, trusted }: Props) {
         >
           {t("complete")}
         </Button>
+        <div className="text-center text-xs text-(--muted)">{t("keys")}</div>
       </section>
       {adding && (
         <CustomerModal trusted={trusted} onClose={() => setAdding(false)} onSaved={setCustomerId} />

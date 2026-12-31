@@ -314,7 +314,8 @@
       "sale_return": "واپسی",
       "payment": "رقم وصول",
       "void": "وصولی کالعدم"
-    }
+    },
+    "keys": "خالی search پر Enter: رقم۔ دوبارہ Enter: بل محفوظ۔ ↑ ↓ سے چلیں۔"
   },
   "finance": {
     "expenses": "خرچے",

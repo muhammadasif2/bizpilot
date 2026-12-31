@@ -314,7 +314,8 @@
       "sale_return": "Return",
       "payment": "Money received",
       "void": "Receipt voided"
-    }
+    },
+    "keys": "Enter on an empty search: money. Enter again: save. ↑ ↓ move."
   },
   "finance": {
     "expenses": "Expenses",

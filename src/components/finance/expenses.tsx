@@ -89,7 +89,12 @@ export function Expenses({ rows }: { rows: Row[] }) {
             }
           >
             <Form.Item name="category" label={t("category")} rules={[{ required: true }]}>
-              <AutoComplete options={EXPENSE_SUGGESTIONS.map((value) => ({ value }))} />
+              <AutoComplete
+                options={EXPENSE_SUGGESTIONS.map((value) => ({ value }))}
+                showSearch={{
+                  filterOption: (q, o) => !!o?.value.toLowerCase().includes(q.toLowerCase()),
+                }}
+              />
             </Form.Item>
             <Form.Item name="amount" label={t("amount")} rules={[{ required: true }]}>
               <InputNumber className="!w-full" min={0.01} />

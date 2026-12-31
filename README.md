@@ -109,6 +109,10 @@ npm run license -- reset ABCD-1234-ABCD-1234 owner@example.com
 and send back the key, which works until tomorrow. Check that the person asking really is the owner:
 with this key, whoever sits at that computer can set the password.
 
+**Keyboard:** Enter goes to the next box and saves from the last; ↑ ↓ move between boxes. In the
+POS, Enter on an empty search box jumps to the money and Enter again saves the bill; on the receipt
+Enter starts a new one. F2 returns to search, F9 saves.
+
 **Owner summary:** on Daily closing, **WhatsApp to owner** opens a message with the day's totals to
 the business phone number from Settings. Nothing is sent until you press send in WhatsApp.
 
