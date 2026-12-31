@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ur-Latn">
+<meta charset="utf-8" />
+<title>BizPilot flyer</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1b1b1b; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { background: #2f2766; color: #fff; padding: 9mm 12mm 8mm; }
+  .brand { color: #b9aefc; font-weight: 700; font-size: 15pt; }
+  h1 { font-size: 27pt; line-height: 1.15; margin: 2mm 0; }
+  header p { font-size: 12pt; color: #e4e0ff; }
+  main { flex: 1; min-height: 0; padding: 6mm 12mm 0; display: grid; grid-template-columns: 1fr 78mm;
+    grid-template-rows: auto 1fr; gap: 5mm 7mm; }
+  ul { list-style: none; }
+  li { padding: 2.1mm 0; border-bottom: 1px solid #e5e5e5; font-size: 10.5pt; line-height: 1.35; }
+  li b { display: block; font-size: 12.5pt; color: #4b3fb5; }
+  figure { border: 1px solid #d9d9d9; border-radius: 3mm; overflow: hidden; align-self: start; }
+  figure img { display: block; width: 100%; }
+  figcaption { font-size: 8.5pt; color: #666; padding: 1.5mm 3mm; background: #f6f6f6; }
+  .wide { grid-column: 1 / -1; align-self: end; }
+  footer { margin: 5mm 12mm 8mm; border: 2px solid #7c6cf2; border-radius: 4mm; padding: 4mm 6mm;
+    display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+  footer strong { font-size: 19pt; color: #4b3fb5; display: block; }
+  footer span { font-size: 9.5pt; color: #555; }
+  .contact { font-size: 12pt; font-weight: 700; white-space: nowrap; }
+  .blank { display: inline-block; width: 52mm; border-bottom: 1.5px solid #1b1b1b; }
+</style>
+<header>
+  <div class="brand">BizPilot</div>
+  <h1>Shaam ka hisaab,<br />ab calculator ke baghair</h1>
+  <p>Dukan ke liye billing, stock, udhaar aur roz ka hisaab, aik hi app mein.</p>
+</header>
+<main>
+  <ul>
+    <li><b>Roz ka Shop Summary</b>Raqam likhein, total aur farq khud nikle. Print karein ya malik ko WhatsApp karein.</li>
+    <li><b>Tez billing</b>Barcode scan karein ya naam likhein. Keyboard se poora bill.</li>
+    <li><b>Udhaar ka khata</b>Kis se kitna lena hai, aur WhatsApp par yaad-dahani.</li>
+    <li><b>Stock aur kharid</b>Maal, supplier aur unka baqaya aik jagah.</li>
+    <li><b>Kharche aur reports</b>Sale, kharcha aur munafa dekhein.</li>
+    <li><b>Internet ke baghair</b>Data aap ke apne computer par. App band karte waqt backup.</li>
+  </ul>
+  <figure>
+    <img src="closing.png" alt="Daily closing sheet" />
+    <figcaption>Roz ki report (namoona figures)</figcaption>
+  </figure>
+  <figure class="wide">
+    <img src="pos.png" alt="Billing screen" />
+    <figcaption>Billing screen (namoona figures)</figcaption>
+  </figure>
+</main>
+<footer>
+  <div>
+    <strong>14 din muft aazmayein</strong>
+    <span>Windows 10/11 (64-bit) computer ke liye. WhatsApp message ke liye internet chahiye.</span>
+  </div>
+  <div class="contact">Demo: <span class="blank"></span></div>
+</footer>
+</html>
