@@ -2,24 +2,38 @@
 @import "tailwindcss";
 
 :root {
-  --page: #f3f3f3; /* Mica */
-  --layer: #f9f9f9; /* the content sheet on top of it */
+  --page: #eef0f9;
+  --layer: #eef0f9; /* behind the cards */
   --card: #ffffff;
-  --line: #e5e5e5;
-  --stroke: #868686; /* the darker bottom edge of Windows fields */
-  --hover: rgb(0 0 0 / 4%);
-  --text: #1b1b1b;
-  --muted: #5d5d5d;
+  --line: #e4e6f2;
+  --stroke: #9296b0; /* the darker bottom edge of Windows fields */
+  --hover: rgb(43 53 144 / 6%);
+  --text: #1b1d35;
+  --muted: #5c607c;
+  --brand: #2b3590; /* navy */
+  --bar: linear-gradient(90deg, #161d6f, #2b3590);
+  --head: #2b3590;
+  --good: #1e7a37;
+  --bad: #c0322b;
+  --chart-1: #3b49b8;
+  --chart-2: #e07b16;
 }
 [data-theme="dark"] {
-  --page: #202020;
-  --layer: #272727;
-  --card: #2d2d2d;
-  --line: #3a3a3a;
-  --stroke: #9a9a9a;
-  --hover: rgb(255 255 255 / 6%);
+  --page: #121530;
+  --layer: #121530;
+  --card: #1c2147;
+  --line: #313764;
+  --stroke: #8b91bd;
+  --hover: rgb(255 255 255 / 7%);
   --text: #ffffff;
-  --muted: #c5c5c5;
+  --muted: #bfc3e0;
+  --brand: #a5aeff;
+  --bar: linear-gradient(90deg, #0c1040, #1a2060);
+  --head: #313a82;
+  --good: #6fd68a;
+  --bad: #ff8a82;
+  --chart-1: #6f7ee8;
+  --chart-2: #c9751c;
 }
 body {
   background: var(--page);
@@ -34,7 +48,151 @@ body {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgb(27 35 128 / 6%);
+}
+
+/* The top bar and the menu under it. */
+.titlebar {
+  background: var(--bar);
+  color: #fff;
+}
+.btn-accent.ant-btn {
+  background: linear-gradient(90deg, #f29a2e, #e07b16);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* The bill's own table: a navy heading row and roomy, striped lines. */
+.pos-lines .ant-table-tbody > tr > td.ant-table-cell {
+  padding-block: 10px;
+  font-size: 15px;
+}
+.pos-lines .ant-table-tbody > tr.ant-table-row:nth-child(even) > td {
+  background: var(--hover);
+}
+.pos-lines .ant-input-number {
+  font-weight: 600;
+}
+.code-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
   border-radius: 8px;
+  background: var(--layer);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.net-box {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chart-2) 16%, var(--card));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pos-lines .ant-table-thead > tr > th.ant-table-cell {
+  background: var(--head);
+  color: #fff;
+}
+/* The product list under the POS search box. */
+.matches {
+  background: var(--card);
+  border: 2px solid var(--head);
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgb(12 16 64 / 28%);
+}
+.match {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+.match[aria-current="true"] {
+  background: var(--head);
+  color: #fff;
+}
+.match-in {
+  color: var(--good);
+}
+.match-low {
+  color: var(--chart-2);
+}
+.match-out {
+  color: var(--bad);
+}
+.match[aria-current="true"] span {
+  color: #fff;
+}
+/* The coloured first letter beside a product on the bill. */
+.match-badge {
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Forms and dialogs: bold labels, tall rounded boxes, an orange button to finish. */
+.ant-form .ant-form-item-label > label {
+  font-weight: 600;
+}
+.ant-form .ant-input-outlined,
+.ant-form .ant-input-number,
+.ant-form .ant-select {
+  min-height: 40px;
+  border-radius: 10px;
+}
+.ant-form button[type="submit"].ant-btn-primary,
+.ant-modal-footer .ant-btn-primary:not(:disabled) {
+  background: linear-gradient(90deg, #d97610, #c96a0b);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.auth button[type="submit"] {
+  height: 46px;
+}
+
+/* A disabled orange button must look disabled. */
+.btn-accent.ant-btn:disabled {
+  opacity: 0.55;
+  color: #fff;
+}
+
+/* The four big figures on the dashboard. White text, so each colour is kept dark enough. */
+.kpi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  color: #fff;
+  box-shadow: 0 8px 18px rgb(27 35 128 / 18%);
+}
+.kpi-navy {
+  background: linear-gradient(135deg, #1b2380, #3b49b8);
+}
+.kpi-orange {
+  background: linear-gradient(135deg, #c96a0b, #e8861f);
+}
+.kpi-green {
+  background: linear-gradient(135deg, #1c6e30, #2f9246);
+}
+.kpi-red {
+  background: linear-gradient(135deg, #a8231f, #d9463d);
 }
 
 /* Fields and buttons have a slightly stronger bottom edge, as in WinUI 3. */
@@ -49,7 +207,6 @@ body {
 }
 
 /* App chrome behaves like a window, not a web page. */
-aside,
 .titlebar {
   user-select: none;
 }
@@ -59,10 +216,9 @@ aside,
 [data-desktop] .titlebar :is(button, input, a, .ant-input-affix-wrapper) {
   -webkit-app-region: no-drag;
 }
-/* Room for the macOS window buttons. */
-[data-desktop] .traffic-space {
-  height: 28px;
-  -webkit-app-region: drag;
+/* Room for the macOS window buttons, which sit at the top left in both languages. */
+[data-mac] .topbar {
+  padding-left: 84px;
 }
 
 /* Printing a page with a receipt prints only the receipt, sized for an 80mm roll. */

@@ -52,7 +52,7 @@ export default async function ReportsPage({
             />
           </label>
         ))}
-        <button className="cursor-pointer rounded-md bg-[#7c6cf2] px-4 py-1.5 text-white">
+        <button className="cursor-pointer rounded-md bg-[#2b3590] px-4 py-1.5 text-white">
           {t("show")}
         </button>
         <span className="ms-auto">

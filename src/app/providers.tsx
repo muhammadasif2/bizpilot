@@ -7,20 +7,20 @@ export function Providers(props: { dark: boolean; rtl: boolean; children: React.
   // Windows 11 (WinUI 3 / Fluent) surfaces: 4px controls, 8px cards, neutral greys.
   // Table colours are stated outright, so header and hover text stay readable in both themes.
   const table = props.dark
-    ? { headerBg: "#323232", headerColor: "#ffffff", rowHoverBg: "#383838" }
-    : { headerBg: "#f9f9f9", headerColor: "#1b1b1b", rowHoverBg: "#f5f5f5" };
+    ? { headerBg: "#262c59", headerColor: "#ffffff", rowHoverBg: "#2a3060" }
+    : { headerBg: "#f3f4fb", headerColor: "#1b1d35", rowHoverBg: "#f6f7fd" };
   const surfaces = props.dark
-    ? { colorBgContainer: "#2d2d2d", colorBgElevated: "#2c2c2c", colorBorder: "#404040" }
-    : { colorBgContainer: "#ffffff", colorBgElevated: "#f9f9f9", colorBorder: "#e5e5e5" };
+    ? { colorBgContainer: "#1c2147", colorBgElevated: "#232956", colorBorder: "#3a4173" }
+    : { colorBgContainer: "#ffffff", colorBgElevated: "#ffffff", colorBorder: "#dfe1ee" };
   return (
     <ConfigProvider
       direction={props.rtl ? "rtl" : "ltr"}
       theme={{
         algorithm: props.dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          colorPrimary: "#7c6cf2",
-          borderRadius: 4,
-          borderRadiusLG: 8,
+          colorPrimary: props.dark ? "#5b68d6" : "#2b3590",
+          borderRadius: 8,
+          borderRadiusLG: 12,
           controlHeight: 32,
           fontFamily: "inherit",
           ...surfaces,

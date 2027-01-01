@@ -18,6 +18,7 @@ export default async function PosPage() {
         barcode: r.barcode,
         price: Number(r.salePrice),
         stock: Number(r.quantity),
+        minStock: Number(r.minStock),
         unit: r.unit,
       }))}
     />

@@ -25,7 +25,10 @@
     "resetKey": "Reset key",
     "newPassword": "نیا پاس ورڈ",
     "changePassword": "پاس ورڈ بدلیں",
-    "resetNoUser": "اس کمپیوٹر پر اس ای میل کا کوئی اکاؤنٹ نہیں۔"
+    "resetNoUser": "اس کمپیوٹر پر اس ای میل کا کوئی اکاؤنٹ نہیں۔",
+    "welcome": "خوش آمدید!",
+    "create": "اپنا اکاؤنٹ بنائیں",
+    "remember": "مجھے یاد رکھیں"
   },
   "business": {
     "setup": "اپنا کاروبار بنائیں",
@@ -58,7 +61,6 @@
     "settings": "ترتیبات",
     "signOut": "سائن آؤٹ",
     "search": "پروڈکٹ / SKU تلاش کریں",
-    "notifications": "اطلاعات",
     "theme": "ڈارک موڈ",
     "menu": "مینو",
     "expenses": "خرچے",
@@ -70,10 +72,7 @@
     "inStock": "اسٹاک میں",
     "lowStock": "کم اسٹاک",
     "outOfStock": "اسٹاک ختم",
-    "cashFlow": "پچھلے 7 دن کی رقم",
-    "noCashFlow": "پچھلے 7 دن میں کوئی آمدن یا ادائیگی نہیں۔",
-    "alerts": "انوینٹری الرٹس",
-    "noAlerts": "ابھی کوئی اسٹاک نہیں۔",
+    "alerts": "بقایا اور اطلاعات",
     "products": "پروڈکٹ انوینٹری",
     "noProducts": "ابھی کوئی پروڈکٹ نہیں۔",
     "colName": "نام",
@@ -81,7 +80,37 @@
     "colCategory": "کیٹیگری",
     "colUnits": "یونٹس",
     "colStatus": "حالت",
-    "seeAll": "سب دیکھیں"
+    "seeAll": "سب دیکھیں",
+    "subtitle": "آپ کی دکان ایک نظر میں: فروخت، ادھار اور اسٹاک",
+    "youGet": "آپ کو ملنے ہیں",
+    "youGive": "آپ کو دینے ہیں",
+    "beforeExpenses": "دکان کے خرچے نکالنے سے پہلے",
+    "customersCount": "{count} گاہکوں پر ادھار",
+    "suppliersCount": "{count} سپلائرز کو",
+    "recent": "تازہ اندراج",
+    "noActivity": "ابھی کچھ درج نہیں۔",
+    "colType": "قسم",
+    "colParty": "نام",
+    "quickActions": "فوری کام",
+    "newSale": "نیا بل",
+    "receivePayment": "رقم وصول کریں",
+    "newPurchase": "نئی خریداری",
+    "addExpense": "خرچہ لکھیں",
+    "overview": "پچھلے 30 دن",
+    "sales": "فروخت",
+    "profit": "منافع",
+    "customersOwe": "گاہک",
+    "suppliersToPay": "سپلائرز",
+    "count": "{count} اشیاء",
+    "view": "دیکھیں",
+    "type": {
+      "sale": "فروخت",
+      "credit": "ادھار",
+      "received": "وصولی",
+      "paid": "ادائیگی",
+      "purchase": "خریداری",
+      "expense": "خرچہ"
+    }
   },
   "errors": {
     "title": "کچھ غلط ہو گیا",
@@ -319,7 +348,15 @@
       "payment": "رقم وصول",
       "void": "وصولی کالعدم"
     },
-    "keys": "خالی search پر Enter: رقم۔ دوبارہ Enter: بل محفوظ۔ ↑ ↓ سے چلیں۔"
+    "keys": "خالی search پر Enter: رقم۔ دوبارہ Enter: بل محفوظ۔ ↑ ↓ سے چلیں۔",
+    "invoice": "انوائس",
+    "searchProduct": "اپنی چیز تلاش کریں",
+    "serial": "نمبر",
+    "code": "پروڈکٹ کوڈ",
+    "unitPrice": "فی یونٹ قیمت",
+    "netPrice": "کل قیمت",
+    "subtotal": "جمع",
+    "productName": "پروڈکٹ کا نام"
   },
   "finance": {
     "expenses": "خرچے",

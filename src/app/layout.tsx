@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       dir={rtl ? "rtl" : "ltr"}
       data-theme={dark ? "dark" : "light"}
       data-desktop={process.env.APP_MODE === "desktop" || undefined}
+      data-mac={(process.env.APP_MODE === "desktop" && process.platform === "darwin") || undefined}
       className={urdu.variable}
     >
       <body>

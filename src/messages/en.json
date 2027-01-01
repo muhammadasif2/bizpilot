@@ -25,7 +25,10 @@
     "resetKey": "Reset key",
     "newPassword": "New password",
     "changePassword": "Change password",
-    "resetNoUser": "No account on this computer uses that email."
+    "resetNoUser": "No account on this computer uses that email.",
+    "welcome": "Welcome back!",
+    "create": "Create your account",
+    "remember": "Remember me"
   },
   "business": {
     "setup": "Set up your business",
@@ -58,7 +61,6 @@
     "settings": "Settings",
     "signOut": "Sign out",
     "search": "Search products / SKU...",
-    "notifications": "Notifications",
     "theme": "Toggle dark mode",
     "menu": "Menu",
     "expenses": "Expenses",
@@ -70,10 +72,7 @@
     "inStock": "In Stock",
     "lowStock": "Low Stock",
     "outOfStock": "Out of Stock",
-    "cashFlow": "Recent money: last 7 days",
-    "noCashFlow": "No money in or out in the last 7 days.",
-    "alerts": "Inventory Alerts",
-    "noAlerts": "No stock yet.",
+    "alerts": "Dues and alerts",
     "products": "Product Inventory",
     "noProducts": "No products yet.",
     "colName": "Name",
@@ -81,7 +80,37 @@
     "colCategory": "Category",
     "colUnits": "Units",
     "colStatus": "Status",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "subtitle": "Your shop at a glance: sales, dues and stock",
+    "youGet": "You will get",
+    "youGive": "You will give",
+    "beforeExpenses": "Before shop expenses",
+    "customersCount": "{count} customers owe you",
+    "suppliersCount": "To {count} suppliers",
+    "recent": "Recent entries",
+    "noActivity": "Nothing recorded yet.",
+    "colType": "Type",
+    "colParty": "Name",
+    "quickActions": "Quick actions",
+    "newSale": "New sale",
+    "receivePayment": "Receive money",
+    "newPurchase": "New purchase",
+    "addExpense": "Add expense",
+    "overview": "Last 30 days",
+    "sales": "Sales",
+    "profit": "Profit",
+    "customersOwe": "Customers",
+    "suppliersToPay": "Suppliers",
+    "count": "{count} items",
+    "view": "View",
+    "type": {
+      "sale": "Sale",
+      "credit": "Udhaar",
+      "received": "Received",
+      "paid": "Paid",
+      "purchase": "Purchase",
+      "expense": "Expense"
+    }
   },
   "errors": {
     "title": "Something went wrong",
@@ -319,7 +348,15 @@
       "payment": "Money received",
       "void": "Receipt voided"
     },
-    "keys": "Enter on an empty search: money. Enter again: save. ↑ ↓ move."
+    "keys": "Enter on an empty search: money. Enter again: save. ↑ ↓ move.",
+    "invoice": "Invoice",
+    "searchProduct": "Search your product",
+    "serial": "Sr",
+    "code": "Product Code",
+    "unitPrice": "Unit price",
+    "netPrice": "Net price",
+    "subtotal": "Subtotal",
+    "productName": "Product Name"
   },
   "finance": {
     "expenses": "Expenses",

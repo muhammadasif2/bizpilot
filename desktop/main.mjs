@@ -261,7 +261,7 @@ async function start() {
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   await window.loadURL(
-    "data:text/html,<body style='font:18px system-ui;display:grid;place-items:center;height:95vh;color:%237c6cf2'>Starting BizPilot…</body>",
+    "data:text/html,<body style='font:18px system-ui;display:grid;place-items:center;height:95vh;color:%232b3590'>Starting BizPilot…</body>",
   );
   buildMenu();
   try {

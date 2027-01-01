@@ -1,6 +1,11 @@
 "use client";
 
-import { DeleteOutlined, UserAddOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  SearchOutlined,
+  ShoppingCartOutlined,
+  UserAddOutlined,
+} from "@ant-design/icons";
 import { App, Button, Empty, Input, InputNumber, Select, Table, type InputRef } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +16,7 @@ import { money, useSubmit } from "@/components/purchasing/shared";
 import { createSaleAction } from "@/modules/sales/actions";
 import { saleTotals } from "@/modules/sales/domain";
 import { CustomerModal } from "./customer-modal";
+import { ProductMatches } from "./product-matches";
 
 export type PosProduct = {
   id: string;
@@ -19,10 +25,16 @@ export type PosProduct = {
   barcode: string | null;
   price: number;
   stock: number;
+  minStock: number;
   unit: string;
 };
 type Customer = { id: string; name: string; due: number };
 type Line = PosProduct & { quantity: number };
+
+const BADGES = ["#2b3590", "#c96a0b", "#1c6e30", "#a8231f", "#6b2d8f", "#0f6b78"];
+/** A product keeps the same colour each time it is on a bill. */
+const badgeColor = (id: string) =>
+  BADGES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % BADGES.length];
 
 type Props = { products: PosProduct[]; customers: Customer[]; trusted: boolean };
 
@@ -35,6 +47,7 @@ export function Pos({ products, customers, trusted }: Props) {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState(0); // the highlighted row under the search box
   const [lines, setLines] = useState<Line[]>([]);
+  const [lastId, setLastId] = useState<string>(); // the product scanned most recently
   const [customerId, setCustomerId] = useState<string>();
   const [discount, setDiscount] = useState<number | null>(null);
   const [taxRate, setTaxRate] = useState<number | null>(null);
@@ -50,6 +63,8 @@ export function Pos({ products, customers, trusted }: Props) {
   );
   const total = totals.total.toNumber();
   const balance = total - (paid ?? total);
+  const last = lines.find((l) => l.id === lastId) ?? lines.at(-1);
+  const code = (p: PosProduct) => p.barcode || p.sku;
 
   const q = query.trim().toLowerCase();
   const matches = q
@@ -64,6 +79,7 @@ export function Pos({ products, customers, trusted }: Props) {
         ? current.map((l) => (l.id === product.id ? { ...l, quantity: l.quantity + 1 } : l))
         : [...current, { ...product, quantity: 1 }],
     );
+    setLastId(product.id);
     setQuery("");
     setPicked(0);
     search.current?.focus();
@@ -126,16 +142,28 @@ export function Pos({ products, customers, trusted }: Props) {
     return () => window.removeEventListener("keydown", keys);
   });
 
+  const field = (label: string, input: React.ReactNode, className = "") => (
+    <div className={`flex flex-col gap-1 ${className}`}>
+      <span className="text-xs text-(--muted)">{label}</span>
+      {input}
+    </div>
+  );
+
+  // The search panel comes first in the page so the keyboard starts there; it is shown on the right.
   return (
-    <div data-keys className="grid gap-4 xl:grid-cols-[1fr_20rem]">
-      <section className="card p-4">
-        <div className="relative mb-3 flex gap-2">
+    <div
+      data-keys
+      className="grid gap-3 lg:h-full lg:min-h-[34rem] lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_28rem] lg:grid-rows-[minmax(0,1fr)]"
+    >
+      <aside className="card flex min-h-0 flex-col gap-3 p-3 lg:order-2">
+        <div className="relative">
           <Input
             ref={search}
             autoFocus
             size="large"
+            prefix={<SearchOutlined />}
             aria-label={t("scan")}
-            placeholder={t("scan")}
+            placeholder={t("searchProduct")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -145,161 +173,260 @@ export function Pos({ products, customers, trusted }: Props) {
             data-own={q ? "all" : "enter"}
             onPressEnter={enter}
           />
-          <Link href="/sales">
-            <Button size="large">{t("history")}</Button>
-          </Link>
-          {q && (
-            <div className="card absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-auto p-1">
-              {matches.map((p, i) => (
-                <button
-                  key={p.id}
-                  id={`match-${i}`}
-                  type="button"
-                  aria-current={i === picked}
-                  className={`flex w-full cursor-pointer gap-3 rounded-md px-3 py-2 text-start hover:bg-[#7c6cf2]/10 ${i === picked ? "bg-[#7c6cf2]/20" : ""}`}
-                  onMouseEnter={() => setPicked(i)}
-                  onClick={() => add(p)}
-                >
-                  <span className="flex-1">{p.name}</span>
-                  <span className="text-(--muted)">
-                    {t("inStock", { quantity: p.stock, unit: p.unit })}
-                  </span>
-                  <span className="font-semibold">{money(p.price)}</span>
-                </button>
-              ))}
-              {!matches.length && <div className="p-3 text-(--muted)">{t("noMatch")}</div>}
-            </div>
-          )}
+          {q && <ProductMatches matches={matches} picked={picked} onPick={setPicked} onAdd={add} />}
         </div>
-        <Table<Line>
-          rowKey="id"
-          dataSource={lines}
-          pagination={false}
-          locale={{ emptyText: <Empty description={t("emptyBill")} /> }}
-          columns={[
-            { title: t("product"), dataIndex: "name" },
-            {
-              title: t("quantity"),
-              width: 130,
-              render: (_, l) => (
-                <InputNumber
-                  aria-label={t("quantity")}
-                  min={0.0001}
-                  value={l.quantity}
-                  status={l.quantity > l.stock ? "error" : undefined}
-                  onChange={(v) => change(l.id, { quantity: v ?? 1 })}
-                />
-              ),
-            },
-            {
-              title: t("price"),
-              width: 140,
-              render: (_, l) => (
-                <InputNumber
-                  aria-label={t("price")}
-                  min={0}
-                  value={l.price}
-                  disabled={!trusted}
-                  onChange={(v) => change(l.id, { price: v ?? 0 })}
-                />
-              ),
-            },
-            { title: t("amount"), render: (_, l) => money(l.quantity * l.price) },
-            {
-              width: 60,
-              render: (_, l) => (
-                <Button
-                  aria-label={t("removeLine")}
-                  icon={<DeleteOutlined />}
-                  onClick={() => setLines((c) => c.filter((x) => x.id !== l.id))}
-                />
-              ),
-            },
-          ]}
-        />
-      </section>
 
-      <section className="card flex flex-col gap-3 self-start p-4">
-        <div className="flex gap-2">
-          <Select
-            className="min-w-0 flex-1"
-            aria-label={t("customer")}
-            placeholder={t("walkIn")}
-            allowClear
-            showSearch={{ optionFilterProp: "label" }}
-            value={customerId}
-            onChange={setCustomerId}
-            options={customers.map((c) => ({
-              value: c.id,
-              label: c.due > 0 ? `${c.name} (${money(c.due)})` : c.name,
-            }))}
-          />
-          <Button
-            aria-label={t("addCustomer")}
-            icon={<UserAddOutlined />}
-            onClick={() => setAdding(true)}
+        <div className="flex min-h-40 flex-1 flex-col overflow-hidden rounded-xl border border-(--line)">
+          <div className="grid grid-cols-[1.5rem_8.25rem_1fr] gap-2 bg-(--head) px-2 py-2.5 text-xs font-semibold text-white">
+            <span>{t("serial")}</span>
+            <span>{t("code")}</span>
+            <span>{t("productName")}</span>
+          </div>
+          <ol data-testid="scanned" className="min-h-0 flex-1 overflow-auto">
+            {lines.map((l, i) => (
+              <li
+                key={l.id}
+                ref={l.id === last?.id ? (row) => row?.scrollIntoView({ block: "nearest" }) : null}
+                className={`grid grid-cols-[1.5rem_8.25rem_1fr] gap-2 border-b border-(--line) px-2 py-1.5 ${l.id === last?.id ? "bg-(--brand)/15 font-semibold" : ""}`}
+              >
+                <span>{i + 1}</span>
+                <span className="truncate">{code(l)}</span>
+                <span className="truncate">{l.name}</span>
+              </li>
+            ))}
+          </ol>
+          <div
+            data-testid="last-item"
+            aria-live="polite"
+            className="kpi-orange p-3 text-center text-white"
+          >
+            {last ? (
+              <>
+                <div className="text-2xl leading-snug font-bold break-words">{last.name}</div>
+                <div className="text-4xl font-bold">{money(last.price)}</div>
+                <div className="opacity-90">
+                  {t("quantity")}: {last.quantity}
+                </div>
+              </>
+            ) : (
+              <div className="py-4">{t("emptyBill")}</div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      <section className="card flex min-h-0 flex-col gap-3 p-4 lg:order-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="kpi-orange grid size-12 place-items-center rounded-full text-2xl text-white">
+              <ShoppingCartOutlined />
+            </span>
+            <h2 className="text-2xl font-bold text-(--brand)">{t("invoice")}</h2>
+          </div>
+          <Link href="/sales">
+            <Button>{t("history")}</Button>
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          {field(
+            t("customer"),
+            <div className="flex gap-2">
+              <Select
+                className="min-w-0 flex-1"
+                aria-label={t("customer")}
+                placeholder={t("walkIn")}
+                allowClear
+                showSearch={{ optionFilterProp: "label" }}
+                value={customerId}
+                onChange={setCustomerId}
+                options={customers.map((c) => ({
+                  value: c.id,
+                  label: c.due > 0 ? `${c.name} (${money(c.due)})` : c.name,
+                }))}
+              />
+              <Button
+                aria-label={t("addCustomer")}
+                icon={<UserAddOutlined />}
+                onClick={() => setAdding(true)}
+              />
+            </div>,
+            "min-w-56 flex-1",
+          )}
+          {trusted &&
+            field(
+              t("discount"),
+              <InputNumber
+                className="!w-28"
+                aria-label={t("discount")}
+                placeholder="0"
+                min={0}
+                value={discount}
+                onChange={setDiscount}
+              />,
+            )}
+          {trusted &&
+            field(
+              t("taxRate"),
+              <InputNumber
+                className="!w-24"
+                aria-label={t("taxRate")}
+                placeholder="0"
+                min={0}
+                max={100}
+                value={taxRate}
+                onChange={setTaxRate}
+              />,
+            )}
+        </div>
+
+        <div className="pos-lines min-h-40 flex-1 overflow-auto rounded-xl border border-(--line)">
+          <Table<Line>
+            rowKey="id"
+            size="small"
+            className="[&_thead_th]:!sticky [&_thead_th]:top-0 [&_thead_th]:z-[1]"
+            tableLayout="fixed"
+            dataSource={lines}
+            pagination={false}
+            locale={{ emptyText: <Empty description={t("emptyBill")} /> }}
+            columns={[
+              {
+                title: t("serial"),
+                width: 52,
+                render: (_, __, i) => (
+                  <span className="grid size-7 place-items-center rounded-full bg-(--head) text-xs font-bold text-white">
+                    {i + 1}
+                  </span>
+                ),
+              },
+              {
+                title: t("code"),
+                width: 140,
+                responsive: ["xl"],
+                render: (_, l) => <span className="code-chip">{code(l)}</span>,
+              },
+              {
+                title: t("productName"),
+                ellipsis: true,
+                render: (_, l) => (
+                  <div className="flex items-center gap-2.5" title={l.name}>
+                    <span
+                      className="match-badge !hidden xl:!grid"
+                      style={{ background: badgeColor(l.id) }}
+                    >
+                      {l.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{l.name}</span>
+                      <span className="block text-xs text-(--muted) xl:hidden">{code(l)}</span>
+                    </span>
+                  </div>
+                ),
+              },
+              {
+                title: t("quantity"),
+                width: 84,
+                render: (_, l) => (
+                  <InputNumber
+                    className="!w-full"
+                    aria-label={t("quantity")}
+                    min={0.0001}
+                    value={l.quantity}
+                    status={l.quantity > l.stock ? "error" : undefined}
+                    onChange={(v) => change(l.id, { quantity: v ?? 1 })}
+                  />
+                ),
+              },
+              {
+                title: t("unitPrice"),
+                width: 100,
+                render: (_, l) => (
+                  <InputNumber
+                    className="!w-full"
+                    aria-label={t("price")}
+                    min={0}
+                    value={l.price}
+                    disabled={!trusted}
+                    onChange={(v) => change(l.id, { price: v ?? 0 })}
+                  />
+                ),
+              },
+              {
+                title: t("netPrice"),
+                width: 110,
+                // Looks like the price box, but is worked out, so the keyboard skips it.
+                render: (_, l) => <div className="net-box">{money(l.quantity * l.price)}</div>,
+              },
+              {
+                width: 48,
+                render: (_, l) => (
+                  <Button
+                    type="text"
+                    danger
+                    aria-label={t("removeLine")}
+                    icon={<DeleteOutlined />}
+                    onClick={() => setLines((c) => c.filter((x) => x.id !== l.id))}
+                  />
+                ),
+              },
+            ]}
           />
         </div>
-        {trusted && (
-          <div className="grid grid-cols-2 gap-2">
-            <InputNumber
-              className="!w-full"
-              aria-label={t("discount")}
-              placeholder={t("discount")}
-              min={0}
-              value={discount}
-              onChange={setDiscount}
-            />
-            <InputNumber
-              className="!w-full"
-              aria-label={t("taxRate")}
-              placeholder={t("taxRate")}
-              min={0}
-              max={100}
-              value={taxRate}
-              onChange={setTaxRate}
-            />
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="kpi kpi-navy min-w-64 flex-col !items-start !gap-0 !py-3">
+            <div className="text-xs opacity-85">
+              {t("subtotal")}: {money(totals.subtotal.toNumber())}
+              {totals.discount.gt(0) && ` · ${t("discount")}: ${money(totals.discount.toNumber())}`}
+              {totals.tax.gt(0) && ` · ${t("tax")}: ${money(totals.tax.toNumber())}`}
+            </div>
+            <div className="flex items-baseline gap-3">
+              <span>{t("total")}</span>
+              <span className="text-4xl font-bold">{money(total)}</span>
+            </div>
+            {balance > 0 && (
+              <div className="font-semibold text-[#ffc078]">
+                {t("udhaar", { value: money(balance) })}
+              </div>
+            )}
+            {balance < 0 && (
+              <div className="font-semibold text-[#9ff0b0]">
+                {t("changeDue", { value: money(-balance) })}
+              </div>
+            )}
           </div>
-        )}
-        <div className="flex items-baseline justify-between border-y border-(--line) py-3">
-          <span className="text-(--muted)">{t("total")}</span>
-          <span className="text-4xl font-bold">{money(total)}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <InputNumber
+              className="!w-64"
+              size="large"
+              aria-label={t("received")}
+              data-enter-save
+              placeholder={t("receivedHint")}
+              min={0}
+              value={paid}
+              onChange={setPaid}
+            />
+            <Select
+              className="w-24"
+              size="large"
+              aria-label={t("method")}
+              value={method}
+              onChange={setMethod}
+              options={(["cash", "bank"] as const).map((m) => ({ value: m, label: t(m) }))}
+            />
+            <Button
+              className="btn-accent"
+              data-save
+              size="large"
+              disabled={!lines.length}
+              loading={pending}
+              onClick={save}
+            >
+              {t("complete")}
+            </Button>
+          </div>
         </div>
-        <InputNumber
-          className="!w-full"
-          size="large"
-          aria-label={t("received")}
-          data-enter-save
-          placeholder={t("receivedHint")}
-          min={0}
-          value={paid}
-          onChange={setPaid}
-        />
-        <Select
-          aria-label={t("method")}
-          value={method}
-          onChange={setMethod}
-          options={(["cash", "bank"] as const).map((m) => ({ value: m, label: t(m) }))}
-        />
-        {balance > 0 && (
-          <div className="font-semibold text-red-500">{t("udhaar", { value: money(balance) })}</div>
-        )}
-        {balance < 0 && (
-          <div className="font-semibold text-green-600">
-            {t("changeDue", { value: money(-balance) })}
-          </div>
-        )}
-        <Button
-          type="primary"
-          data-save
-          size="large"
-          disabled={!lines.length}
-          loading={pending}
-          onClick={save}
-        >
-          {t("complete")}
-        </Button>
-        <div className="text-center text-xs text-(--muted)">{t("keys")}</div>
+        <div className="text-xs text-(--muted)">{t("keys")}</div>
       </section>
       {adding && (
         <CustomerModal trusted={trusted} onClose={() => setAdding(false)} onSaved={setCustomerId} />

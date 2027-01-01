@@ -11,8 +11,8 @@ test("table colours follow the theme after a reload", async ({ page }) => {
   const toggle = page.getByRole("button", { name: "Toggle dark mode" });
 
   await toggle.click();
-  await expect(header).toHaveCSS("background-color", "rgb(50, 50, 50)");
+  await expect(header).toHaveCSS("background-color", "rgb(38, 44, 89)");
   await page.reload();
   await toggle.click();
-  await expect(header).toHaveCSS("background-color", "rgb(249, 249, 249)");
+  await expect(header).toHaveCSS("background-color", "rgb(243, 244, 251)");
 });
